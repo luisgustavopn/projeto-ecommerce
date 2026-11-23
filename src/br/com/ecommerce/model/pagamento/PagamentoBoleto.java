@@ -1,4 +1,4 @@
-package br.com.ecommerce.pagamento;
+package br.com.ecommerce.model.pagamento;
 
 import java.time.LocalDate;
 
