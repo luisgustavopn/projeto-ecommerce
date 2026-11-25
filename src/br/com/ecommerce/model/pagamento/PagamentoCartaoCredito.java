@@ -1,13 +1,13 @@
 package br.com.ecommerce.model.pagamento;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 public class PagamentoCartaoCredito extends Pagamento {
 	
 	private String numero;
 	private String nomeTitular;
 	private String cv;
-	private Date vencimento;
+	private LocalDate vencimento;
 	private int parcelas;
 	
 	public PagamentoCartaoCredito(String numero, String nomeTitular, int parcelas) {
@@ -18,12 +18,51 @@ public class PagamentoCartaoCredito extends Pagamento {
 
 	@Override
 	public boolean processar(double valorTotal) {
-		return false;
+		
+		if(valorTotal <= 0) {
+			return false;
+		}
+		
+		if(numero == null || numero.isEmpty()) {
+			return false;
+		}
+		
+		if(nomeTitular == null || nomeTitular.isEmpty()) {
+			return false;
+		}
+		
+		if(cv == null || cv.isEmpty()) {
+			return false;
+		}
+		
+		if(vencimento == null || LocalDate.now().isAfter(vencimento)) {
+			 System.out.println("Cartão vencido ou inválido!");
+			 return false;
+		}
+		
+		if(parcelas <= 0 || parcelas > 12) {
+			return false;
+		}
+		
+		System.out.println("Pagamento no Cartão de Crédito processado!");
+        System.out.println("Titular: " + nomeTitular);
+        System.out.println("Parcelas: " + parcelas);
+		
+		return true;
 	}
 
 	@Override
 	public double calcularValorFinal(double valorBase) {
-		return 0;
+		
+		if(parcelas <= 0) {
+			throw new IllegalArgumentException("Quantidade de parcelas inválida!");	
+		}
+		
+		if(parcelas > 3) {
+			return valorBase * 1.05;
+		}
+		
+		return valorBase;
 	}
 
 	public String getNumero() {
@@ -50,11 +89,11 @@ public class PagamentoCartaoCredito extends Pagamento {
 		this.cv = cv;
 	}
 
-	public Date getVencimento() {
+	public LocalDate getVencimento() {
 		return vencimento;
 	}
 
-	public void setVencimento(Date vencimento) {
+	public void setVencimento(LocalDate vencimento) {
 		this.vencimento = vencimento;
 	}
 

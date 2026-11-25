@@ -11,12 +11,25 @@ public class PagamentoPix extends Pagamento {
 
 	@Override
 	public boolean processar(double valorTotal) {
-		return false;
+		
+		if(valorTotal <= 0) {
+			return false;			
+		}
+		
+		if(chavePixDestino == null || chavePixDestino.isEmpty()) {
+			return false;
+		}
+		
+		this.codigoCopiaCola = "PIX-" + chavePixDestino + "-" + valorTotal;
+		System.out.println("Pagamento pix processado!");
+		System.out.println("Código Pix: " + codigoCopiaCola);
+		
+		return true;
 	}
 
 	@Override
 	public double calcularValorFinal(double valorBase) {
-		return 0;
+		return valorBase;
 	}
 
 	public String getChavePixDestino() {
