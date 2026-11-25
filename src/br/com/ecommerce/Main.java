@@ -1,17 +1,39 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 package br.com.ecommerce;
+
+import java.time.LocalDate;
+
+import br.com.ecommerce.model.pagamento.Pagamento;
+import br.com.ecommerce.model.pagamento.PagamentoBoleto;
+import br.com.ecommerce.model.pagamento.PagamentoCartaoCredito;
+import br.com.ecommerce.model.pagamento.PagamentoPix;
 
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
-
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+    	
+    	//======== TESTE DA FUNCIONALIDADE DE PAGAMENTO ===========
+       
+    	double valorCompra = 200;
+    	
+    	System.out.println("-- Teste de pagamento pix --");
+    	
+    	Pagamento pix = new PagamentoPix("teste@gmail.com");
+    	double valorPix = pix.calcularValorFinal(valorCompra);
+    	pix.processar(valorPix);
+    	
+    	System.out.println("\n-- Teste de pagamento cartão de crédito --");
+    	
+        PagamentoCartaoCredito cartao = new PagamentoCartaoCredito( "1234567890123456", "João da Silva", 4 );
+        cartao.setCv("123");
+        cartao.setVencimento(LocalDate.now());
+        
+        double valorCartao = cartao.calcularValorFinal(valorCompra);
+        cartao.processar(valorCartao);
+        
+        System.out.println("\n-- Teste de pagamento boleto --");
+        
+        Pagamento pagamentoBoleto = new PagamentoBoleto(LocalDate.now().plusDays(3));
+        double valorBoleto =  pagamentoBoleto.calcularValorFinal(valorCompra);
+        pagamentoBoleto.processar(valorBoleto);
+    	
     }
 }
