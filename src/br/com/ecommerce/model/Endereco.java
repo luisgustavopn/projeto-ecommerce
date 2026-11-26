@@ -1,6 +1,8 @@
 package br.com.ecommerce.model;
 
-public class Endereco {
+import br.com.ecommerce.util.ObjetoSerializavel;
+
+public class Endereco implements ObjetoSerializavel {
     private String cep;
     private String logradouro;
     private String numero;
@@ -59,5 +61,10 @@ public class Endereco {
     public String toString() {
         return logradouro + ", " + numero + " - " + cidade + "/" + uf + " (CEP: " + cep + ")";
     }
+
+	@Override
+	public String formatarLinhaArquivo() {
+		return cep + ";" + logradouro + ";" + numero + ";" + cidade + ";" + uf;
+	}
 }
 
