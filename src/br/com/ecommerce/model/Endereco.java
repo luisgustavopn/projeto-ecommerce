@@ -1,5 +1,6 @@
 package br.com.ecommerce.model;
 
+import br.com.ecommerce.enums.UnidadeFederativa;
 import br.com.ecommerce.util.ObjetoSerializavel;
 
 public class Endereco implements ObjetoSerializavel {
@@ -7,9 +8,9 @@ public class Endereco implements ObjetoSerializavel {
     private String logradouro;
     private String numero;
     private String cidade;
-    private String uf;
+    private UnidadeFederativa uf;
 
-    public Endereco(String cep, String logradouro, String numero, String cidade, String uf) {
+    public Endereco(String cep, String logradouro, String numero, String cidade, UnidadeFederativa uf) {
         this.cep = cep;
         this.logradouro = logradouro;
         this.numero = numero;
@@ -49,11 +50,11 @@ public class Endereco implements ObjetoSerializavel {
 		this.cidade = cidade;
 	}
 
-	public String getUf() {
+	public UnidadeFederativa getUf() {
 		return uf;
 	}
 
-	public void setUf(String uf) {
+	public void setUf(UnidadeFederativa uf) {
 		this.uf = uf;
 	}
 
