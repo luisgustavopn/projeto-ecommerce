@@ -24,12 +24,12 @@ public class Administrador extends Cliente {
 		return permissoes;
 	}
 
-	public void autorizarEstorno(Pedido pedido) {
+	/*public void autorizarEstorno(Pedido pedido) {
 		if (pedido == null) {
 			throw new IllegalArgumentException("Pedido inválido para estorno.");
 		}
 		pedido.cancelarPedido();
-	}
+	}*/
 
 	public String getMatricula() {
 		return matricula;

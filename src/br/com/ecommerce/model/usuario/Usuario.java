@@ -1,8 +1,10 @@
 package br.com.ecommerce.model.usuario;
 
+import br.com.ecommerce.util.ObjetoSerializavel;
+
 import java.util.List;
 
-public abstract class Usuario {
+public abstract class Usuario implements ObjetoSerializavel {
 	
 	protected String id;
 	protected String nome;

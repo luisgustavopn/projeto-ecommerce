@@ -65,4 +65,9 @@ public class Cliente extends Usuario {
 	public List<Endereco> getEnderecos() {
 		return enderecos;
 	}
+
+	@Override
+	public String formatarLinhaArquivo() {
+		return "CLIENTE;" + id + ";" + nome + ";" + email + ";" + senha + ";" + cpf + ";" + pontosFidelidades;
+	}
 }

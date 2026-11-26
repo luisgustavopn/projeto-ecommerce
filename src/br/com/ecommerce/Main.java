@@ -1,8 +1,10 @@
 package br.com.ecommerce;
 
+import br.com.ecommerce.view.MenuPrincipal;
+
 public class Main {
     public static void main(String[] args) {
-    	
-    	System.out.println("Classe utilizada para executar o projeto");
+        MenuPrincipal menu = new MenuPrincipal();
+        menu.iniciar();
     }
 }
