@@ -2,24 +2,31 @@ package br.com.ecommerce.model.produto;
 
 import br.com.ecommerce.model.Endereco;
 
+import java.util.UUID;
+
 public class ProdutoDigital extends Produto {
     private String urlDownload;
     private double tamanhoMb;
     private String chaveLicenca;
 
-    ProdutoDigital(String id, String nome, String descricao, double precoBase, int estoque, String urlDownload, double tamanhoMb){
+    public ProdutoDigital(String id, String nome, String descricao, double precoBase, int estoque, String urlDownload, double tamanhoMb){
         super(id, nome, descricao, precoBase, estoque);
         this.urlDownload = urlDownload;
         this.tamanhoMb = tamanhoMb;
     }
 
+    public String gerarChaveAcesso(){
+        UUID randomId = UUID.randomUUID();
+        return randomId.toString();
+    }
+
     public double calcularFrete(Endereco destino){
         return 0;
-    };
+    }
 
     public boolean isEntregaImediata() {
         return true;
-    };
+    }
 
     //Getters e Setters
 

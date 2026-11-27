@@ -9,7 +9,7 @@ public class ProdutoFisico extends Produto{
 	    private double larguraCm;
 	    private double profundidadeCm;
 
-	    ProdutoFisico(String id, String nome, String descricao, double precoBase, int estoque, double pesoKg, double alturaCm, double larguraCm, double profundidadeCm){
+	    public ProdutoFisico(String id, String nome, String descricao, double precoBase, int estoque, double pesoKg, double alturaCm, double larguraCm, double profundidadeCm){
             super(id, nome, descricao, precoBase, estoque);
             this.pesoKg = pesoKg;
 			this.alturaCm = alturaCm;
