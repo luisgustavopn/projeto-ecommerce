@@ -10,12 +10,24 @@ public abstract class Produto {
     protected int estoque;
     protected boolean ativo;
 
-    Produto(String id, String nome, String descricao, double precoBase, int estoque){
+    public Produto(String id, String nome, String descricao, double precoBase, int estoque){
         this.id = id;
         this.nome = nome;
         this.descricao = descricao;
         this.precoBase = precoBase;
         this.estoque = estoque;
+    }
+
+    public void baixarEstoque(int qtd){
+        if(estoque > 0 && estoque >= qtd){
+            estoque-=qtd;
+        }
+    }
+
+    public void reporEstoque(int qtd){
+        if(estoque == 0){
+            estoque+=qtd;
+        }
     }
 
     public abstract double calcularFrete(Endereco endereco);
@@ -58,10 +70,6 @@ public abstract class Produto {
 
     public int getEstoque() {
         return estoque;
-    }
-
-    public void setEstoque(int qtd) {
-        this.estoque = qtd;
     }
 
     public boolean getAtivo() {
