@@ -1,14 +1,11 @@
 package br.com.ecommerce.service;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 import br.com.ecommerce.exception.AcessoNegadoException;
 import br.com.ecommerce.exception.AutenticacaoInvalidaException;
-import br.com.ecommerce.model.usuario.Administrador;
-import br.com.ecommerce.model.usuario.Cliente;
 import br.com.ecommerce.model.usuario.Usuario;
 import br.com.ecommerce.util.PersistenciaUtil;
 
@@ -25,42 +22,66 @@ public class AuthService {
     }
 
     private void carregarUsuarios() {
-        File arquivo = new File(ARQUIVO_USUARIOS);
-        if (!arquivo.exists()) {
-            // Admin padrão na primeira vez para facilitar os testes
-            Administrador adminPadrao = new Administrador(
-                    "ADM-01", "Teste Admin", "admin@loja.com", "1234", "000.000.000-00", "MAT-001", "TI"
-            );
-            usuarios.add(adminPadrao);
-            persistencia.salvarObjeto(adminPadrao, ARQUIVO_USUARIOS);
-            return;
-        }
-
         List<String> linhas = persistencia.lerArquivo(ARQUIVO_USUARIOS);
         for (String linha : linhas) {
             String[] partes = linha.split(";");
-            if (partes.length >= 7 && partes[0].equals("CLIENTE")) {
-                Cliente c = new Cliente(partes[1], partes[2], partes[3], partes[4], partes[5]);
-                c.adicionarPontosFidelidade(Integer.parseInt(partes[6]));
-                usuarios.add(c);
-            } else if (partes.length >= 8 && partes[0].equals("ADMIN")) {
-                Administrador a = new Administrador(partes[1], partes[2], partes[3], partes[4], partes[5], partes[6], partes[7]);
-                usuarios.add(a);
+            if (partes.length >= 9) {
+                Usuario u = new Usuario(partes[0], partes[1], partes[2], partes[3], partes[4]);
+                u.adicionarPontosFidelidade(Integer.parseInt(partes[5]));
+                if (!partes[6].equals("N/A")) u.setMatricula(partes[6]);
+                if (!partes[7].equals("N/A")) u.setSetor(partes[7]);
+
+                if (!partes[8].isEmpty()) {
+                    for (String perm : partes[8].split(",")) {
+                        u.adicionarPermissao(perm);
+                    }
+                }
+                usuarios.add(u);
             }
         }
     }
 
-    public Cliente cadastrarCliente(String nome, String email, String senha, String cpf) {
+    public Usuario cadastrarCliente(String nome, String email, String senha, String cpf) {
+        validarEmailDuplicado(email);
+        String id = "CLI-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+        Usuario cliente = new Usuario(id, nome, email, senha, cpf);
+        atribuirPermissoesCliente(cliente);
+
+        usuarios.add(cliente);
+        persistencia.salvarObjeto(cliente, ARQUIVO_USUARIOS);
+        return cliente;
+    }
+
+    public Usuario cadastrarAdmin(String nome, String email, String senha, String cpf, String matricula, String setor) {
+        validarEmailDuplicado(email);
+        String id = "ADM-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+        Usuario admin = new Usuario(id, nome, email, senha, cpf);
+        admin.setMatricula(matricula);
+        admin.setSetor(setor);
+
+        atribuirPermissoesCliente(admin);
+        admin.adicionarPermissao("CADASTRAR_PRODUTO");
+        admin.adicionarPermissao("GERENCIAR_ESTOQUE");
+        admin.adicionarPermissao("AVANCAR_STATUS_PEDIDO");
+        admin.adicionarPermissao("AUTORIZAR_ESTORNO");
+
+        usuarios.add(admin);
+        persistencia.salvarObjeto(admin, ARQUIVO_USUARIOS);
+        return admin;
+    }
+
+    private void atribuirPermissoesCliente(Usuario usuario) {
+        usuario.adicionarPermissao("COMPRAR_PRODUTO");
+        usuario.adicionarPermissao("GERENCIAR_CARRINHO");
+        usuario.adicionarPermissao("AVALIAR_PRODUTO");
+    }
+
+    private void validarEmailDuplicado(String email) {
         for (Usuario u : usuarios) {
             if (u.getEmail().equalsIgnoreCase(email)) {
                 throw new IllegalArgumentException("Já existe um usuário cadastrado com este e-mail.");
             }
         }
-        String id = "CLI-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
-        Cliente novoCliente = new Cliente(id, nome, email, senha, cpf);
-        usuarios.add(novoCliente);
-        persistencia.salvarObjeto(novoCliente, ARQUIVO_USUARIOS);
-        return novoCliente;
     }
 
     public Usuario autenticar(String email, String senha) throws AutenticacaoInvalidaException {
@@ -73,8 +94,12 @@ public class AuthService {
     }
 
     public void validarPermissao(Usuario usuario, String permissaoNecessaria) throws AcessoNegadoException {
-        if (usuario == null || !usuario.getPermissoes().contains(permissaoNecessaria)) {
-            throw new AcessoNegadoException("Acesso negado! Você não possui a permissão: " + permissaoNecessaria);
+        if (usuario == null || !usuario.temPermissao(permissaoNecessaria)) {
+            throw new AcessoNegadoException("Acesso negado! Permissão necessária: " + permissaoNecessaria);
         }
+    }
+
+    public List<Usuario> getUsuarios() {
+        return new ArrayList<>(usuarios);
     }
 }

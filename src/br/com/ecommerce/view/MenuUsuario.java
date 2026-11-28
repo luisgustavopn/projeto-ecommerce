@@ -2,7 +2,7 @@ package br.com.ecommerce.view;
 
 import java.util.Scanner;
 import br.com.ecommerce.model.Endereco;
-import br.com.ecommerce.model.usuario.Cliente;
+import br.com.ecommerce.model.usuario.Usuario;
 import br.com.ecommerce.util.PersistenciaUtil;
 
 public class MenuUsuario {
@@ -15,22 +15,28 @@ public class MenuUsuario {
         this.persistencia = new PersistenciaUtil();
     }
 
-    public void exibirPerfil(Cliente cliente) {
+    public void exibirPerfil(Usuario usuario) {
         int opcao = -1;
         while (opcao != 0) {
             System.out.println("\n==================================================");
             System.out.println("  MEU PERFIL E ENDEREÇOS");
             System.out.println("==================================================");
-            System.out.println("Nome: " + cliente.getNome());
-            System.out.println("E-mail: " + cliente.getEmail());
-            System.out.println("CPF: " + cliente.getCpf());
-            System.out.println("Pontos Fidelidade: " + cliente.getPontosFidelidades() + " pts");
+            System.out.println("ID: " + usuario.getId());
+            System.out.println("Nome: " + usuario.getNome());
+            System.out.println("E-mail: " + usuario.getEmail());
+            System.out.println("CPF: " + usuario.getCpf());
+            System.out.println("Pontos Fidelidade: " + usuario.getPontosFidelidades() + " pts");
+
+            if (usuario.isAdmin()) {
+                System.out.println("Matrícula: " + usuario.getMatricula() + " | Setor: " + usuario.getSetor());
+            }
+
             System.out.println("\nEndereços Cadastrados:");
-            if (cliente.getEnderecos().isEmpty()) {
+            if (usuario.getEnderecos().isEmpty()) {
                 System.out.println("  (Nenhum endereço cadastrado)");
             } else {
                 int i = 1;
-                for (Endereco end : cliente.getEnderecos()) {
+                for (Endereco end : usuario.getEnderecos()) {
                     System.out.println("  [" + i++ + "] " + end.toString());
                 }
             }
@@ -45,12 +51,12 @@ public class MenuUsuario {
 
             switch (opcao) {
                 case 1:
-                    cadastrarEndereco(cliente);
+                    cadastrarEndereco(usuario);
                     break;
                 case 2:
                     System.out.print("Digite o novo nome: ");
                     String novoNome = scanner.nextLine();
-                    cliente.setNome(novoNome);
+                    usuario.setNome(novoNome);
                     System.out.println("[OK] Nome atualizado com sucesso!");
                     break;
                 case 0:
@@ -61,7 +67,7 @@ public class MenuUsuario {
         }
     }
 
-    private void cadastrarEndereco(Cliente cliente) {
+    private void cadastrarEndereco(Usuario usuario) {
         System.out.println("\n--- NOVO ENDEREÇO ---");
         System.out.print("CEP: ");
         String cep = scanner.nextLine();
@@ -75,7 +81,7 @@ public class MenuUsuario {
         String uf = scanner.nextLine();
 
         Endereco novoEndereco = new Endereco(cep, logradouro, numero, cidade, uf);
-        cliente.adicionarEndereco(novoEndereco);
+        usuario.adicionarEndereco(novoEndereco);
         persistencia.salvarObjeto(novoEndereco, "enderecos.txt");
         System.out.println("[OK] Endereço adicionado com sucesso!");
     }

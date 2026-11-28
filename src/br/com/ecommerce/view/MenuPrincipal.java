@@ -1,12 +1,9 @@
 package br.com.ecommerce.view;
 
-import java.util.List;
 import java.util.Scanner;
 
 import br.com.ecommerce.exception.AcessoNegadoException;
 import br.com.ecommerce.exception.AutenticacaoInvalidaException;
-import br.com.ecommerce.model.usuario.Administrador;
-import br.com.ecommerce.model.usuario.Cliente;
 import br.com.ecommerce.model.usuario.Usuario;
 import br.com.ecommerce.service.AuthService;
 
@@ -22,6 +19,13 @@ public class MenuPrincipal {
         this.menuUsuario = new MenuUsuario(scanner);
     }
 
+    // Construtor extra caso o Job do Wermesson crie o AuthService no Main e passe para cá
+    public MenuPrincipal(AuthService authService) {
+        this.scanner = new Scanner(System.in);
+        this.authService = authService;
+        this.menuUsuario = new MenuUsuario(scanner);
+    }
+
     public void iniciar() {
         int opcao = -1;
         while (opcao != 0) {
@@ -29,7 +33,7 @@ public class MenuPrincipal {
             System.out.println("          E-COMMERCE POO - SISTEMA DE VENDAS");
             System.out.println("==================================================");
             System.out.println("1 - Entrar (Login)");
-            System.out.println("2 - Cadastrar Novo Cliente");
+            System.out.println("2 - Realizar Cadastro");
             System.out.println("0 - Sair do Sistema");
             System.out.println("--------------------------------------------------");
             System.out.print("Escolha uma opção: ");
@@ -80,7 +84,7 @@ public class MenuPrincipal {
         String cpf = scanner.nextLine();
 
         try {
-            Cliente novo = authService.cadastrarCliente(nome, email, senha, cpf);
+            Usuario novo = authService.cadastrarCliente(nome, email, senha, cpf);
             System.out.println("\n[OK] Cadastro concluído! Seu ID é: " + novo.getId());
         } catch (IllegalArgumentException e) {
             System.out.println("\n[ERRO NO CADASTRO] " + e.getMessage());
@@ -89,21 +93,19 @@ public class MenuPrincipal {
 
     private void exibirMenuLogado(Usuario usuario) {
         int opcao = -1;
-        List<String> permissoes = usuario.getPermissoes();
 
         while (opcao != 0) {
             System.out.println("\n==================================================");
-            if (usuario instanceof Administrador) {
-                Administrador adm = (Administrador) usuario;
-                System.out.println("  MENU PRINCIPAL | Perfil: ADMINISTRADOR (Matrícula: " + adm.getMatricula() + ")");
+            if (usuario.isAdmin()) {
+                System.out.println("  MENU PRINCIPAL | Perfil: ADMINISTRADOR (Matrícula: " + usuario.getMatricula() + ")");
             } else {
                 System.out.println("  MENU PRINCIPAL | Perfil: CLIENTE");
             }
-            System.out.println("  Usuário: " + usuario.getNome() + " | Pontos: " + ((Cliente) usuario).getPontosFidelidades() + " pts");
+            System.out.println("  Usuário: " + usuario.getNome() + " | Pontos: " + usuario.getPontosFidelidades() + " pts");
             System.out.println("==================================================");
 
-            // Opções liberadas para todos que têm permissão de compra (Cliente e Admin)
-            if (permissoes.contains("COMPRAR_PRODUTO")) {
+            // Opções exibidas para quem possui permissão de compra
+            if (usuario.temPermissao("COMPRAR_PRODUTO")) {
                 System.out.println("[ÁREA DE COMPRAS]");
                 System.out.println("1 - Explorar Catálogo de Produtos");
                 System.out.println("2 - Meu Carrinho");
@@ -111,8 +113,8 @@ public class MenuPrincipal {
                 System.out.println("4 - Meu Perfil e Endereços");
             }
 
-            // Opções destravadas polimorficamente apenas para quem possui permissão administrativa
-            if (permissoes.contains("CADASTRAR_PRODUTO")) {
+            // Opções exibidas apenas para quem possui permissão administrativa
+            if (usuario.temPermissao("CADASTRAR_PRODUTO")) {
                 System.out.println("\n[PAINEL ADMINISTRATIVO]");
                 System.out.println("5 - Cadastrar Novo Produto");
                 System.out.println("6 - Gerenciar Estoque");
@@ -129,16 +131,19 @@ public class MenuPrincipal {
             try {
                 switch (opcao) {
                     case 1:
+                        authService.validarPermissao(usuario, "COMPRAR_PRODUTO");
                         System.out.println("[EM BREVE] Integração com Catálogo de Produtos...");
                         break;
                     case 2:
+                        authService.validarPermissao(usuario, "GERENCIAR_CARRINHO");
                         System.out.println("[EM BREVE] Integração com Carrinho de Compras...");
                         break;
                     case 3:
+                        authService.validarPermissao(usuario, "COMPRAR_PRODUTO");
                         System.out.println("[EM BREVE] Integração com Histórico de Pedidos...");
                         break;
                     case 4:
-                        menuUsuario.exibirPerfil((Cliente) usuario);
+                        menuUsuario.exibirPerfil(usuario);
                         break;
                     case 5:
                         authService.validarPermissao(usuario, "CADASTRAR_PRODUTO");
