@@ -3,22 +3,22 @@ package br.com.ecommerce.model;
 import java.time.LocalDate;
 
 import br.com.ecommerce.model.produto.Produto;
-import br.com.ecommerce.model.usuario.Cliente;
+import br.com.ecommerce.model.usuario.Usuario;
 
 public class Avaliacao {
-	
+
 	private Long id;
 	private int nota;
 	private String comentario;
 	private LocalDate dataAvaliacao;
-	private Cliente cliente;
+	private Usuario autor;
 	private Produto produto;
-	
-	public Avaliacao(Long id, int nota, String comentario, Cliente autor, Produto produto) {
+
+	public Avaliacao(Long id, int nota, String comentario, Usuario autor, Produto produto) {
 		this.id = id;
 		this.nota = nota;
 		this.comentario = comentario;
-		this.cliente = autor;
+		this.autor = autor;
 		this.produto = produto;
 	}
 
@@ -54,12 +54,12 @@ public class Avaliacao {
 		this.dataAvaliacao = dataAvaliacao;
 	}
 
-	public Cliente getCliente() {
-		return cliente;
+	public Usuario getAutor() {
+		return autor;
 	}
 
-	public void setCliente(Cliente cliente) {
-		this.cliente = cliente;
+	public void setAutor(Usuario autor) {
+		this.autor = autor;
 	}
 
 	public Produto getProduto() {
@@ -69,5 +69,4 @@ public class Avaliacao {
 	public void setProduto(Produto produto) {
 		this.produto = produto;
 	}
-	
 }
