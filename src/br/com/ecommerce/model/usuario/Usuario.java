@@ -73,7 +73,7 @@ public class Usuario implements ObjetoSerializavel {
 		return false;
 	}
 
-	/*public void autorizarEstorno(Pedido pedido) {
+	public void autorizarEstorno(Pedido pedido) {
 		if (!temPermissao("AUTORIZAR_ESTORNO")) {
 			throw new IllegalStateException("Usuário não possui permissão para estornar pedidos.");
 		}
@@ -81,7 +81,7 @@ public class Usuario implements ObjetoSerializavel {
 			throw new IllegalArgumentException("Pedido inválido para estorno.");
 		}
 		pedido.cancelarPedido();
-	}*/
+	}
 
 	@Override
 	public String formatarLinhaArquivo() {

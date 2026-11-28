@@ -3,8 +3,9 @@ package br.com.ecommerce.model;
 import java.time.LocalDate;
 
 import br.com.ecommerce.exception.CupomInvalidoException;
+import br.com.ecommerce.util.ObjetoSerializavel;
 
-public class CupomDesconto {
+public class CupomDesconto implements ObjetoSerializavel {
 
     private String codigo;
     private double percentualDesconto;
@@ -78,5 +79,10 @@ public class CupomDesconto {
 
     public int getUsosRestantes() {
         return usosRestantes;
+    }
+
+    @Override
+    public String formatarLinhaArquivo() {
+        return codigo + ";" + percentualDesconto + ";" + validade + ";" + valorMinimoPedido + ";" + usosRestantes;
     }
 }
