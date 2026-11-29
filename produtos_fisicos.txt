@@ -1,0 +1,5 @@
+1;Teclado Mecânico RGB;Teclado gamer com switches blue e iluminação personalizável;349.90;25;0.85;4.0;44.0;13.5
+2;Monitor LED 24 Polegadas;Monitor Full HD 75Hz com painel IPS e bordas finas;789.00;12;3.20;42.0;54.0;18.0
+3;Cadeira de Escritório Ergonômica;Cadeira giratória com apoio lombar e ajuste de altura;650.50;8;14.50;105.0;62.0;60.0
+4;Cafeteira Elétrica Inox;Cafeteira programável com jarra térmica para 15 xícaras;219.90;40;1.80;32.0;20.0;24.0
+5;Mochila Executiva Impermeável;Mochila para notebook de até 15.6 polegadas com entrada USB;159.00;60;0.75;45.0;30.0;15.0

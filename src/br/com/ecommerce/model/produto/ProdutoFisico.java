@@ -2,8 +2,9 @@ package br.com.ecommerce.model.produto;
 
 import br.com.ecommerce.enums.UnidadeFederativa;
 import br.com.ecommerce.model.Endereco;
+import br.com.ecommerce.util.ObjetoSerializavel;
 
-public class ProdutoFisico extends Produto{
+public class ProdutoFisico extends Produto implements ObjetoSerializavel {
 	    private double pesoKg;
 	    private double alturaCm;
 	    private double larguraCm;
@@ -38,7 +39,12 @@ public class ProdutoFisico extends Produto{
 
 	    public boolean isEntregaImediata() {
 			return false;
-		};
+		}
+
+		@Override
+		public String formatarLinhaArquivo() {
+			return id + ";" + nome + ";" + descricao + ";" + precoBase + ";" + estoque + ";" + pesoKg + ";" + alturaCm + ";" + larguraCm + ";" + profundidadeCm;
+		}
 
 		//Getters e Setters
 

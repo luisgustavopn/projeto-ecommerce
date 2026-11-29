@@ -1,17 +1,24 @@
 package br.com.ecommerce.view;
 
+import java.util.List;
 import java.util.Scanner;
 
 import br.com.ecommerce.exception.AcessoNegadoException;
 import br.com.ecommerce.exception.AutenticacaoInvalidaException;
+import br.com.ecommerce.model.produto.ProdutoDigital;
+import br.com.ecommerce.model.produto.ProdutoFisico;
 import br.com.ecommerce.model.usuario.Usuario;
 import br.com.ecommerce.service.AuthService;
+import br.com.ecommerce.service.ProdutoDigitalService;
+import br.com.ecommerce.service.ProdutoFisicoService;
 
 public class MenuPrincipal {
 
     private Scanner scanner;
     private AuthService authService;
     private MenuUsuario menuUsuario;
+    private ProdutoFisicoService produtoFisicoService = new ProdutoFisicoService();
+    private ProdutoDigitalService produtoDigitalService = new ProdutoDigitalService();
 
     public MenuPrincipal() {
         this.scanner = new Scanner(System.in);
@@ -102,7 +109,7 @@ public class MenuPrincipal {
                 System.out.println("  MENU PRINCIPAL | Perfil: CLIENTE");
             }
             System.out.println("  Usuário: " + usuario.getNome() + " | Pontos: " + usuario.getPontosFidelidades() + " pts");
-            System.out.println("==================================================");
+            System.out.println("==================================================\n");
 
             // Opções exibidas para quem possui permissão de compra
             if (usuario.temPermissao("COMPRAR_PRODUTO")) {
@@ -132,7 +139,9 @@ public class MenuPrincipal {
                 switch (opcao) {
                     case 1:
                         authService.validarPermissao(usuario, "COMPRAR_PRODUTO");
-                        System.out.println("[EM BREVE] Integração com Catálogo de Produtos...");
+                        System.out.println("\n---------- PRODUTOS DISPONÍVEIS ----------\n");
+                        exibirCatalogoDeProdutosDigitais();
+                        exibirCatalogoDeProdutosFisicos();
                         break;
                     case 2:
                         authService.validarPermissao(usuario, "GERENCIAR_CARRINHO");
@@ -147,7 +156,7 @@ public class MenuPrincipal {
                         break;
                     case 5:
                         authService.validarPermissao(usuario, "CADASTRAR_PRODUTO");
-                        System.out.println("[EM BREVE] Integração com Cadastro de Produto...");
+                        exibirCadastroDeProduto();
                         break;
                     case 6:
                         authService.validarPermissao(usuario, "GERENCIAR_ESTOQUE");
@@ -171,6 +180,112 @@ public class MenuPrincipal {
                 System.out.println("\n[ACESSO NEGADO] " + e.getMessage());
             }
         }
+    }
+
+    private void exibirCatalogoDeProdutosDigitais(){
+        System.out.println("PRODUTOS DIGITAIS\n");
+        List<ProdutoDigital> produtosDigitais = produtoDigitalService.carregarProdutosDigitais();
+        for(ProdutoDigital pd : produtosDigitais){
+            if(pd.getEstoque() > 0){
+                System.out.println(pd.getNome());
+                System.out.println(pd.getDescricao());
+                System.out.println("R$" + pd.getPrecoBase());
+                System.out.println(pd.getEstoque() + " unidade(s) disponível(eis) em estoque\n");
+            }
+        }
+    }
+
+    private void exibirCatalogoDeProdutosFisicos(){
+        System.out.println("PRODUTOS FÍSICOS\n");
+
+        List<ProdutoFisico> produtosFisicos = produtoFisicoService.carregarProdutosFisicos();
+        for(ProdutoFisico pf : produtosFisicos){
+            if(pf.getEstoque() > 0){
+                System.out.println(pf.getNome());
+                System.out.println(pf.getDescricao());
+                System.out.println("R$" + pf.getPrecoBase());
+                System.out.println(pf.getEstoque() + " unidade(s) disponível(eis) em estoque\n");
+            }
+        }
+    }
+
+    private void exibirCadastroDeProduto(){
+        System.out.println("Digite 1 para cadastrar um produto digital");
+        System.out.println("Digite 2 para cadastrar um produto fisico");
+
+        int opcao = lerInteiro();
+
+        switch (opcao){
+            case 1:
+                cadastrarProdutoDigital();
+                break;
+            case 2:
+                cadastrarProdutoFisico();
+                break;
+        }
+
+
+    }
+
+    private void cadastrarProdutoDigital(){
+        System.out.println("------ CADASTRO DE PRODUTO DIGITAL ------\n");
+
+        System.out.print("Informe o nome do produto: ");
+        String nome = scanner.nextLine();
+        System.out.print("Informe uma descrição para o produto: ");
+        String descricao = scanner.nextLine();
+        System.out.print("Informe um preço base para o produto: ");
+        double precoBase = Double.parseDouble(scanner.nextLine());
+        System.out.print("Informe a quantidade de itens desse produto no estoque: ");
+        int estoque = Integer.parseInt(scanner.nextLine());
+        System.out.print("Informe a url para download: ");
+        String urlDownload = scanner.nextLine();
+        System.out.print("Informe o tamanho do arquivo em MB: ");
+        double tamanhoMb = Double.parseDouble(scanner.nextLine());
+
+        ProdutoDigital produtoDigital = produtoDigitalService.cadastrarProdutoDigital(nome, descricao, precoBase, estoque, urlDownload, tamanhoMb);
+
+        System.out.println("Produto digital cadastrado com sucesso!:\n");
+        System.out.println(produtoDigital.getId() + ";" +
+                produtoDigital.getNome() + ";" +
+                produtoDigital.getDescricao() + ";" +
+                produtoDigital.getPrecoBase() + ";" +
+                produtoDigital.getEstoque() + ";" +
+                produtoDigital.getUrlDownload() + ";" +
+                produtoDigital.getTamanhoMb());
+    }
+
+    private void cadastrarProdutoFisico(){
+        System.out.println("------ CADASTRO DE PRODUTO FISICO ------\n");
+
+        System.out.print("Informe o nome do produto: ");
+        String nome = scanner.nextLine();
+        System.out.print("Informe uma descrição para o produto: ");
+        String descricao = scanner.nextLine();
+        System.out.print("Informe um preço base para o produto: ");
+        double precoBase = Double.parseDouble(scanner.nextLine());
+        System.out.print("Informe a quantidade de itens desse produto no estoque: ");
+        int estoque = Integer.parseInt(scanner.nextLine());System.out.print("Informe o peso do produto em kg: ");
+        double pesoKg = Double.parseDouble(scanner.nextLine());
+        System.out.print("Informe a altura do produto em cm: ");
+        double alturaCm = Double.parseDouble(scanner.nextLine());
+        System.out.print("Informe a largura do produto em cm: ");
+        double larguraCm = Double.parseDouble(scanner.nextLine());
+        System.out.print("Informe a profundidade do produto em cm: ");
+        double profundidadeCm = Double.parseDouble(scanner.nextLine());
+
+        ProdutoFisico produtoFisico = produtoFisicoService.cadastrarProdutoFisico(nome, descricao, precoBase, estoque, pesoKg, alturaCm, larguraCm, profundidadeCm);
+
+        System.out.println("Produto físico cadastrado com sucesso!:\n");
+        System.out.println(produtoFisico.getId() + ";" +
+                produtoFisico.getNome() + ";" +
+                produtoFisico.getDescricao() + ";" +
+                produtoFisico.getPrecoBase() + ";" +
+                produtoFisico.getEstoque() + ";" +
+                produtoFisico.getPesoKg() + ";" +
+                produtoFisico.getAlturaCm() + ";" +
+                produtoFisico.getLarguraCm() + ";" +
+                produtoFisico.getProfundidadeCm());
     }
 
     private int lerInteiro() {

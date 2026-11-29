@@ -1,10 +1,11 @@
 package br.com.ecommerce.model.produto;
 
 import br.com.ecommerce.model.Endereco;
+import br.com.ecommerce.util.ObjetoSerializavel;
 
 import java.util.UUID;
 
-public class ProdutoDigital extends Produto {
+public class ProdutoDigital extends Produto implements ObjetoSerializavel {
     private String urlDownload;
     private double tamanhoMb;
     private String chaveLicenca;
@@ -17,6 +18,7 @@ public class ProdutoDigital extends Produto {
 
     public String gerarChaveAcesso(){
         UUID randomId = UUID.randomUUID();
+        this.chaveLicenca = randomId.toString();
         return randomId.toString();
     }
 
@@ -26,6 +28,11 @@ public class ProdutoDigital extends Produto {
 
     public boolean isEntregaImediata() {
         return true;
+    }
+
+    @Override
+    public String formatarLinhaArquivo() {
+        return id + ";" + nome + ";" + descricao + ";" + precoBase + ";" + estoque + ";" + urlDownload + ";" + tamanhoMb + ";" + chaveLicenca + "\n";
     }
 
     //Getters e Setters

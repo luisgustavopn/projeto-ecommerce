@@ -1,6 +1,8 @@
 package br.com.ecommerce.view;
 
 import java.util.Scanner;
+
+import br.com.ecommerce.enums.UnidadeFederativa;
 import br.com.ecommerce.model.Endereco;
 import br.com.ecommerce.model.usuario.Usuario;
 import br.com.ecommerce.util.PersistenciaUtil;
@@ -77,8 +79,21 @@ public class MenuUsuario {
         String numero = scanner.nextLine();
         System.out.print("Cidade: ");
         String cidade = scanner.nextLine();
-        System.out.print("UF (ex: RN): ");
-        String uf = scanner.nextLine();
+
+        UnidadeFederativa uf;
+        while(true){
+            try{
+                System.out.print("UF (ex: RN): ");
+
+                String inputUF = scanner.nextLine();
+
+                uf = UnidadeFederativa.valueOf(inputUF);
+
+                break;
+            }catch (IllegalArgumentException exception){
+                System.out.println("Sigla inválida!");
+            }
+        }
 
         Endereco novoEndereco = new Endereco(cep, logradouro, numero, cidade, uf);
         usuario.adicionarEndereco(novoEndereco);

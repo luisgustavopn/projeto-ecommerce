@@ -1,0 +1,47 @@
+package br.com.ecommerce.service;
+
+import br.com.ecommerce.model.produto.ProdutoDigital;
+import br.com.ecommerce.util.PersistenciaUtil;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+public class ProdutoDigitalService {
+
+    private static final String ARQUIVO_PRODUTOS_DIGITAIS = "produtos_digitais.txt";
+    private List<ProdutoDigital> produtosDigitais;
+    private PersistenciaUtil persistencia;
+
+    public ProdutoDigitalService() {
+        this.persistencia = new PersistenciaUtil();
+        this.produtosDigitais = new ArrayList<>();
+    }
+
+    public ProdutoDigital cadastrarProdutoDigital(String nome , String descricao,
+                                                double precoBase, int estoque, String urlDownLoad,
+                                                double tamanhoMb
+    ) {
+        String id = "PROD-DIGITAL-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+        ProdutoDigital novoProdDigital = new ProdutoDigital(id, nome, descricao, precoBase, estoque, urlDownLoad, tamanhoMb);
+        novoProdDigital.gerarChaveAcesso();
+        persistencia.salvarObjeto(novoProdDigital, ARQUIVO_PRODUTOS_DIGITAIS);
+        return novoProdDigital;
+    }
+
+    public List<ProdutoDigital> carregarProdutosDigitais(){
+        List<String> linhas = persistencia.lerArquivo(ARQUIVO_PRODUTOS_DIGITAIS);
+        for (String linha : linhas) {
+            String[] partes = linha.split(";");
+            if (partes.length >= 6) {
+                ProdutoDigital produtoDigital = new ProdutoDigital(
+                        partes[0], partes[1], partes[2],
+                        Double.parseDouble(partes[3]), Integer.parseInt(partes[4]),
+                        partes[5], Double.parseDouble(partes[6])
+                );
+                produtosDigitais.add(produtoDigital);
+            }
+        }
+        return produtosDigitais;
+    }
+}
