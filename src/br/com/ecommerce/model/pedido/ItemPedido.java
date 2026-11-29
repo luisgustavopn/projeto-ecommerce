@@ -1,9 +1,11 @@
 package br.com.ecommerce.model.pedido;
 
 import br.com.ecommerce.model.produto.Produto;
+import br.com.ecommerce.util.ObjetoSerializavel;
 
-public class ItemPedido {
+public class ItemPedido implements ObjetoSerializavel {
 
+	private String id;
     private Produto produto;
     private int quantidade;
     private double preco;
@@ -43,9 +45,30 @@ public class ItemPedido {
     public double getPreco() {
         return preco;
     }
+    
+    public String getId() {
+		return id;
+	}
 
-    @Override
+	public void setId(String id) {
+		this.id = id;
+	}
+
+	public void setProduto(Produto produto) {
+		this.produto = produto;
+	}
+
+	public void setPreco(double preco) {
+		this.preco = preco;
+	}
+
+	@Override
     public String toString() {
         return produto.getNome() + " (x" + quantidade + ") - R$ " + calcularSubtotal();
     }
+
+	@Override
+	public String formatarLinhaArquivo() {
+		return id + ";" + produto.getId() + ";" + quantidade + ";" + preco;
+	}
 }

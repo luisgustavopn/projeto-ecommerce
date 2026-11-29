@@ -64,6 +64,18 @@ public class PagamentoCartaoCredito extends Pagamento {
 		
 		return valorBase;
 	}
+	
+	@Override
+	public String formatarLinhaArquivo() {
+		return getId() + ";cc;" + this.numero + ";" + this.nomeTitular + ";" + this.cv + ";" + this.vencimento + ";" + this.parcelas;
+	}
+	
+
+	@Override
+	public String toString() {
+		return "(Cartão de Crédito) - número: " + numero + ", Nome do Titular: " + nomeTitular + ", cv: " + cv
+				+ ", vencimento: " + vencimento + ", Parcelas: " + parcelas;
+	}
 
 	public String getNumero() {
 		return numero;

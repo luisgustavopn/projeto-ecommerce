@@ -1,38 +1,36 @@
 package br.com.ecommerce.testes;
 
-import java.time.LocalDate;
+import java.util.Scanner;
+
 import br.com.ecommerce.model.pagamento.Pagamento;
-import br.com.ecommerce.model.pagamento.PagamentoBoleto;
-import br.com.ecommerce.model.pagamento.PagamentoCartaoCredito;
 import br.com.ecommerce.model.pagamento.PagamentoPix;
+import br.com.ecommerce.service.PagamentoService;
 
 public class TestePagamento {
 	
 	public static void main(String[] args) {
 		
 		//======== TESTE DA FUNCIONALIDADE DE PAGAMENTO ===========
+		
+		PagamentoService ps = new PagamentoService();
+		Scanner in = new Scanner(System.in);
 	       
     	double valorCompra = 200;
     	
-    	System.out.println("-- Teste de pagamento pix --");
+    	System.out.println("---- Teste de pagamento pix ----");
     	
-    	Pagamento pix = new PagamentoPix("teste@gmail.com");
+    	System.out.println("Informe a chave de destino: ");
+    	PagamentoPix pix = new PagamentoPix(in.nextLine());
+    	
     	double valorPix = pix.calcularValorFinal(valorCompra);
-    	pix.processar(valorPix);
     	
-    	System.out.println("\n-- Teste de pagamento cartão de crédito --");
-    	
-        PagamentoCartaoCredito cartao = new PagamentoCartaoCredito( "1234567890123456", "João da Silva", 4 );
-        cartao.setCv("123");
-        cartao.setVencimento(LocalDate.now());
-        
-        double valorCartao = cartao.calcularValorFinal(valorCompra);
-        cartao.processar(valorCartao);
-        
-        System.out.println("\n-- Teste de pagamento boleto --");
-        
-        Pagamento pagamentoBoleto = new PagamentoBoleto(LocalDate.now().plusDays(3));
-        double valorBoleto =  pagamentoBoleto.calcularValorFinal(valorCompra);
-        pagamentoBoleto.processar(valorBoleto);
+		if(pix.processar(valorPix)) {
+    		ps.CadastrarPagamento(pix);	
+		}
+		
+		System.out.println("\n---- teste da busca ------");
+		System.out.println("Informe o id do pagamento: ");
+		Pagamento busca = ps.buscarPagamentoPeloId(in.nextLine());
+		System.out.println(busca);
 	}
 }

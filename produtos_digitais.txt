@@ -1,3 +1,1 @@
 1;SONIC;O clássico ouriço azul!;100;10;https://url-exemplo-baixar;550
-2;SUPER MARIO BROS;Um dos melhores jogos de Mario!;150;15;https://url-exemplo-baixar;
-300PROD-DIGITAL-FE79;Filme Jesus(1979);Com base no evangelho de São Lucas no novo testamento, a vida de Jesus de Nazaré, o filho de Deus criado por um carpinteiro judeu, é contada desde o seu milagroso nascimento virginal ao chamado de seus discípulos, milagres e ministério público, culminando na sua morte na cruz e a ressurreição no terceiro dia.;5.0;1;https://baixar-filem-jesus;100.0;72372516-e93a-439b-9748-20f419522da7
