@@ -31,6 +31,16 @@ public class PagamentoPix extends Pagamento {
 	public double calcularValorFinal(double valorBase) {
 		return valorBase;
 	}
+	
+	@Override
+	public String formatarLinhaArquivo() {
+		return getId() + ";p;" + this.chavePixDestino + ";" + this.codigoCopiaCola;
+	}
+	
+	@Override
+	public String toString() {
+		return "(Pix) - Chave pix de destino: " + chavePixDestino + ", Código Pix: " + codigoCopiaCola;
+	}
 
 	public String getChavePixDestino() {
 		return chavePixDestino;

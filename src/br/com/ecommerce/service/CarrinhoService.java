@@ -1,0 +1,71 @@
+package br.com.ecommerce.service;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import br.com.ecommerce.model.pedido.Carrinho;
+import br.com.ecommerce.model.pedido.ItemPedido;
+import br.com.ecommerce.util.PersistenciaUtil;
+
+public class CarrinhoService {
+	
+	private static final String ARQUIVO_CARRINHOS = "carrinhos.txt"; 
+	PersistenciaUtil persistencia;
+	ItemPedidoService itemPedidoService;
+	List<Carrinho> carrinhos;
+	
+	public CarrinhoService() {
+		this.persistencia = new PersistenciaUtil();
+		this.carrinhos = new ArrayList<>();
+	}
+	
+	public void salvarCarrinho(Carrinho c) {
+		carrinhos.add(c);
+		persistencia.salvarObjeto(c, ARQUIVO_CARRINHOS);
+	}
+	
+	public Carrinho buscarCarrinhoPeloId(String idCarrinho) {
+		
+		for(Carrinho c: carrinhos) {
+			
+			String[] partes = c.formatarLinhaArquivo().split(";");
+			
+			if(partes[0].equals(idCarrinho)){
+				return c;
+			}
+		}
+		
+		return null;
+		
+	}
+	
+	public void carregarCarrinhos() {
+		
+		List<String> linhas = persistencia.lerArquivo(ARQUIVO_CARRINHOS);
+		
+		for(String linha: linhas) {
+			
+			String partes[] = linha.split(";");
+			
+			Carrinho c = new Carrinho();
+			c.setId(partes[0]);
+			c.setUltimaAtualizacao(LocalDateTime.parse(partes[1]));
+			
+			String itensId[] = partes[2].split(",");
+			
+			for(String id: itensId) {
+				ItemPedido i = itemPedidoService.buscarItemPedidoPeloId(id);
+				c.getItens().add(i);
+			}
+			
+			carrinhos.add(c);
+		}
+		
+	}
+	
+	
+	
+	
+
+}

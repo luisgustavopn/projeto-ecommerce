@@ -6,9 +6,11 @@ import java.util.List;
 
 import br.com.ecommerce.exception.EstoqueInsuficienteException;
 import br.com.ecommerce.model.produto.Produto;
+import br.com.ecommerce.util.ObjetoSerializavel;
 
-public class Carrinho {
+public class Carrinho implements ObjetoSerializavel{
 
+	private String id;
     private LocalDateTime ultimaAtualizacao;
     private List<ItemPedido> itens;
 
@@ -76,6 +78,23 @@ public class Carrinho {
         itens.clear();
         this.ultimaAtualizacao = LocalDateTime.now();
     }
+    
+
+	@Override
+	public String formatarLinhaArquivo() {
+		
+		List<String> idsItens = new ArrayList<String>();
+		
+		for(ItemPedido i: itens) {
+			idsItens.add(i.getId());
+		}
+		
+		String itensPedido = String.join(",", idsItens);
+		
+		return id + ";" + ultimaAtualizacao + ";" + itensPedido; 
+	}
+    
+    
 
     public List<ItemPedido> getItens() {
         return itens;
@@ -84,4 +103,20 @@ public class Carrinho {
     public LocalDateTime getUltimaAtualizacao() {
         return ultimaAtualizacao;
     }
+    
+	public String getId() {
+		return id;
+	}
+
+	public void setId(String id) {
+		this.id = id;
+	}
+
+	public void setUltimaAtualizacao(LocalDateTime ultimaAtualizacao) {
+		this.ultimaAtualizacao = ultimaAtualizacao;
+	}
+
+	public void setItens(List<ItemPedido> itens) {
+		this.itens = itens;
+	}
 }

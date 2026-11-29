@@ -62,8 +62,17 @@ public class PagamentoBoleto extends Pagamento {
 	           linha.substring(32, 33) + " " +
 	           linha.substring(33, 47);
 	}
-
 	
+	@Override
+	public String formatarLinhaArquivo() {
+		return getId() + ";b;" +  this.linhaDigitavel + ";" + this.dataVencimento;
+	}
+
+	@Override
+	public String toString() {
+		return "(Boleto) - Linha digitável: " + this.linhaDigitavel + ", Vencimento:" + this.dataVencimento;
+	}
+
 	public String getLinhaDigitavel() {
 		return linhaDigitavel;
 	}

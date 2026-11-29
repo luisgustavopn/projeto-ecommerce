@@ -9,13 +9,13 @@ import br.com.ecommerce.exception.AutenticacaoInvalidaException;
 import br.com.ecommerce.model.usuario.Usuario;
 import br.com.ecommerce.util.PersistenciaUtil;
 
-public class AuthService {
+public class UsuarioService {
 
     private static final String ARQUIVO_USUARIOS = "usuarios.txt";
     private List<Usuario> usuarios;
     private PersistenciaUtil persistencia;
 
-    public AuthService() {
+    public UsuarioService() {
         this.persistencia = new PersistenciaUtil();
         this.usuarios = new ArrayList<>();
         carregarUsuarios();

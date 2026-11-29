@@ -8,28 +8,28 @@ import br.com.ecommerce.exception.AutenticacaoInvalidaException;
 import br.com.ecommerce.model.produto.ProdutoDigital;
 import br.com.ecommerce.model.produto.ProdutoFisico;
 import br.com.ecommerce.model.usuario.Usuario;
-import br.com.ecommerce.service.AuthService;
+import br.com.ecommerce.service.UsuarioService;
 import br.com.ecommerce.service.ProdutoDigitalService;
 import br.com.ecommerce.service.ProdutoFisicoService;
 
 public class MenuPrincipal {
 
     private Scanner scanner;
-    private AuthService authService;
+    private UsuarioService usuarioService;
     private MenuUsuario menuUsuario;
     private ProdutoFisicoService produtoFisicoService = new ProdutoFisicoService();
     private ProdutoDigitalService produtoDigitalService = new ProdutoDigitalService();
 
     public MenuPrincipal() {
         this.scanner = new Scanner(System.in);
-        this.authService = new AuthService();
+        this.usuarioService = new UsuarioService();
         this.menuUsuario = new MenuUsuario(scanner);
     }
 
     // Construtor extra caso o Job do Wermesson crie o AuthService no Main e passe para cá
-    public MenuPrincipal(AuthService authService) {
+    public MenuPrincipal(UsuarioService usuarioService) {
         this.scanner = new Scanner(System.in);
-        this.authService = authService;
+        this.usuarioService = usuarioService;
         this.menuUsuario = new MenuUsuario(scanner);
     }
 
@@ -71,7 +71,7 @@ public class MenuPrincipal {
         String senha = scanner.nextLine();
 
         try {
-            Usuario usuarioLogado = authService.autenticar(email, senha);
+            Usuario usuarioLogado = usuarioService.autenticar(email, senha);
             System.out.println("\n[OK] Login realizado com sucesso! Bem-vindo, " + usuarioLogado.getNome() + ".");
             exibirMenuLogado(usuarioLogado);
         } catch (AutenticacaoInvalidaException e) {
@@ -91,7 +91,7 @@ public class MenuPrincipal {
         String cpf = scanner.nextLine();
 
         try {
-            Usuario novo = authService.cadastrarCliente(nome, email, senha, cpf);
+            Usuario novo = usuarioService.cadastrarCliente(nome, email, senha, cpf);
             System.out.println("\n[OK] Cadastro concluído! Seu ID é: " + novo.getId());
         } catch (IllegalArgumentException e) {
             System.out.println("\n[ERRO NO CADASTRO] " + e.getMessage());
@@ -138,36 +138,36 @@ public class MenuPrincipal {
             try {
                 switch (opcao) {
                     case 1:
-                        authService.validarPermissao(usuario, "COMPRAR_PRODUTO");
+                        usuarioService.validarPermissao(usuario, "COMPRAR_PRODUTO");
                         System.out.println("\n---------- PRODUTOS DISPONÍVEIS ----------\n");
                         exibirCatalogoDeProdutosDigitais();
                         exibirCatalogoDeProdutosFisicos();
                         break;
                     case 2:
-                        authService.validarPermissao(usuario, "GERENCIAR_CARRINHO");
+                        usuarioService.validarPermissao(usuario, "GERENCIAR_CARRINHO");
                         System.out.println("[EM BREVE] Integração com Carrinho de Compras...");
                         break;
                     case 3:
-                        authService.validarPermissao(usuario, "COMPRAR_PRODUTO");
+                        usuarioService.validarPermissao(usuario, "COMPRAR_PRODUTO");
                         System.out.println("[EM BREVE] Integração com Histórico de Pedidos...");
                         break;
                     case 4:
                         menuUsuario.exibirPerfil(usuario);
                         break;
                     case 5:
-                        authService.validarPermissao(usuario, "CADASTRAR_PRODUTO");
+                        usuarioService.validarPermissao(usuario, "CADASTRAR_PRODUTO");
                         exibirCadastroDeProduto();
                         break;
                     case 6:
-                        authService.validarPermissao(usuario, "GERENCIAR_ESTOQUE");
+                        usuarioService.validarPermissao(usuario, "GERENCIAR_ESTOQUE");
                         System.out.println("[EM BREVE] Integração com Controle de Estoque...");
                         break;
                     case 7:
-                        authService.validarPermissao(usuario, "AVANCAR_STATUS_PEDIDO");
+                        usuarioService.validarPermissao(usuario, "AVANCAR_STATUS_PEDIDO");
                         System.out.println("[EM BREVE] Integração com Atualização de Status...");
                         break;
                     case 8:
-                        authService.validarPermissao(usuario, "AUTORIZAR_ESTORNO");
+                        usuarioService.validarPermissao(usuario, "AUTORIZAR_ESTORNO");
                         System.out.println("[EM BREVE] Integração com Estorno de Pedidos...");
                         break;
                     case 0:
@@ -181,6 +181,18 @@ public class MenuPrincipal {
             }
         }
     }
+    
+    private void gerenciarCarrinho() {
+    	System.out.println("\n===========================================");
+    	System.out.println("				MEU CARRINHO");
+    	System.out.println("=============================================");
+    	
+    	System.out.println("Produtos Adicionados:");
+    	
+    	
+    }
+    
+    
 
     private void exibirCatalogoDeProdutosDigitais(){
         System.out.println("PRODUTOS DIGITAIS\n");
