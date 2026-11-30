@@ -1,1 +1,2 @@
 59575000;Rua do Futebol;2206;Extremoz;RN
+00000-000;Rua teste;10;Natal;RN

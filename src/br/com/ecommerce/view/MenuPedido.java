@@ -8,6 +8,7 @@ import br.com.ecommerce.enums.UnidadeFederativa;
 import br.com.ecommerce.exception.CupomInvalidoException;
 import br.com.ecommerce.exception.EstoqueInsuficienteException;
 import br.com.ecommerce.exception.TransicaoStatusInvalidaException;
+import br.com.ecommerce.model.Avaliacao;
 import br.com.ecommerce.model.CupomDesconto;
 import br.com.ecommerce.model.Endereco;
 import br.com.ecommerce.model.pagamento.Pagamento;
@@ -20,6 +21,7 @@ import br.com.ecommerce.model.produto.Produto;
 import br.com.ecommerce.model.produto.ProdutoDigital;
 import br.com.ecommerce.model.produto.ProdutoFisico;
 import br.com.ecommerce.model.usuario.Usuario;
+import br.com.ecommerce.service.AvaliacaoService;
 import br.com.ecommerce.service.CarrinhoService;
 import br.com.ecommerce.service.CupomDescontoService;
 import br.com.ecommerce.service.PagamentoService;
@@ -38,6 +40,7 @@ public class MenuPedido {
     private ProdutoDigitalService produtoDigitalService;
     private CupomDescontoService cupomService;
     private PagamentoService pagamentoService;
+    private AvaliacaoService avaliacaoService;
     private CupomDesconto cupomSelecionado;
 
     public MenuPedido(Scanner scanner, PedidoService pedidoService, CarrinhoService carrinhoService,
@@ -51,9 +54,9 @@ public class MenuPedido {
         this.produtoDigitalService = produtoDigitalService;
         this.cupomService = new CupomDescontoService();
         this.pagamentoService = new PagamentoService();
+        this.avaliacaoService = new AvaliacaoService(pedidoService, usuarioService);
     }
 
-    // Opção 3 do Carrinho - Aplicar Cupom de Desconto
     public void aplicarCupomNoCarrinho(Usuario usuario) {
         if (usuario.getCarrinho().getItens().isEmpty()) {
             System.out.println("\n[AVISO] Adicione itens ao carrinho antes de aplicar um cupom.");
@@ -95,7 +98,6 @@ public class MenuPedido {
                 + descontoPrevisto + " (será aplicado ao finalizar a compra).");
     }
 
-    // Opção 5 do Carrinho - Finalizar Compra
     public void finalizarCompra(Usuario usuario) {
         List<ItemPedido> itens = usuario.getCarrinho().getItens();
         if (itens == null || itens.isEmpty()) {
@@ -134,7 +136,6 @@ public class MenuPedido {
             return;
         }
 
-        // Cupom de desconto
         if (cupomSelecionado != null) {
             try {
                 pedido.aplicarCupom(cupomSelecionado);
@@ -193,7 +194,7 @@ public class MenuPedido {
             System.out.println("Pontos de fidelidade ganhos: " + pedido.getPontosGerados()
                     + " (Saldo atual: " + usuario.getPontosFidelidades() + " pts)");
         } catch (EstoqueInsuficienteException | TransicaoStatusInvalidaException
-                | IllegalArgumentException | IllegalStateException e) {
+                 | IllegalArgumentException | IllegalStateException e) {
             if (pedido.getPontosUsados() > 0) {
                 usuario.adicionarPontosFidelidade(pedido.getPontosUsados());
             }
@@ -276,7 +277,6 @@ public class MenuPedido {
         }
     }
 
-    // Opção 3 do Menu Principal - Meus Pedidos (Cliente)
     public void exibirMeusPedidos(Usuario usuario) {
         int opcao = -1;
         while (opcao != 0) {
@@ -284,7 +284,7 @@ public class MenuPedido {
             List<Pedido> meusPedidos = pedidoService.listarPorUsuario(usuario.getId());
 
             System.out.println("\n==================================================");
-            System.out.println("  MEUS PEDIDOS");
+            System.out.println("  MEUS PEDIDOS E AVALIAÇÕES");
             System.out.println("==================================================");
 
             if (meusPedidos.isEmpty()) {
@@ -305,17 +305,89 @@ public class MenuPedido {
 
             System.out.println("\n--------------------------------------------------");
             System.out.println("1 - Cancelar um pedido");
+            System.out.println("2 - Minhas avaliações feitas");
+            System.out.println("3 - Avaliar um produto comprado");
             System.out.println("0 - Voltar ao Menu Principal");
             System.out.println("--------------------------------------------------");
             System.out.print("Escolha uma opção: ");
 
             opcao = lerInteiro();
 
-            if (opcao == 1) {
-                cancelarMeuPedido(usuario);
-            } else if (opcao != 0) {
-                System.out.println("[AVISO] Opção inválida!");
+            switch (opcao) {
+                case 1:
+                    cancelarMeuPedido(usuario);
+                    break;
+                case 2:
+                    exibirMinhasAvaliacoes(usuario);
+                    break;
+                case 3:
+                    avaliarProdutoComprado(usuario);
+                    break;
+                case 0:
+                    break;
+                default:
+                    System.out.println("[AVISO] Opção inválida!");
             }
+        }
+    }
+
+    private void exibirMinhasAvaliacoes(Usuario usuario) {
+        avaliacaoService.carregarAvaliacoes();
+        List<Avaliacao> minhas = avaliacaoService.listarPorUsuario(usuario.getId());
+
+        System.out.println("\n==================================================");
+        System.out.println("  MINHAS AVALIAÇÕES");
+        System.out.println("==================================================");
+
+        if (minhas.isEmpty()) {
+            System.out.println("  (Você ainda não avaliou nenhum produto.)");
+            return;
+        }
+
+        for (Avaliacao a : minhas) {
+            System.out.println("  Produto: " + a.getProduto().getNome()
+                    + " (ID: " + a.getProduto().getId() + ")");
+            System.out.println("  Nota: " + a.getNota() + "/5 | Data: " + a.getDataAvaliacao());
+            System.out.println("  Comentário: " + a.getComentario());
+            System.out.println("  ----------------------------------------------");
+        }
+    }
+
+    private void avaliarProdutoComprado(Usuario usuario) {
+        System.out.print("\nDigite o ID do produto que deseja avaliar (ou 0 para voltar): ");
+        String idProduto = scanner.nextLine().trim();
+        if (idProduto.equals("0") || idProduto.isEmpty()) {
+            return;
+        }
+
+        Produto produto = null;
+        for (Pedido p : pedidoService.listarPorUsuario(usuario.getId())) {
+            for (ItemPedido item : p.getItens()) {
+                if (item.getProduto().getId().equals(idProduto)) {
+                    produto = item.getProduto();
+                    break;
+                }
+            }
+            if (produto != null) {
+                break;
+            }
+        }
+
+        if (produto == null) {
+            System.out.println("[ERRO] Produto não encontrado nos seus pedidos!");
+            return;
+        }
+
+        System.out.print("Nota (1 a 5): ");
+        int nota = lerInteiro();
+        System.out.print("Comentário: ");
+        String comentario = scanner.nextLine().trim();
+
+        try {
+            avaliacaoService.cadastrarAvaliacao(nota, comentario, usuario, produto);
+            System.out.println("[OK] Avaliação registrada com sucesso!");
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            System.out.println("[ERRO] " + e.getMessage());
         }
     }
 
@@ -342,7 +414,6 @@ public class MenuPedido {
         }
     }
 
-    // Opção 7 do Menu Principal - Avançar Status de Pedidos (Admin)
     public void avancarStatusPedidos() {
         pedidoService.carregarPedidos();
         List<Pedido> todosPedidos = pedidoService.getPedidos();
@@ -382,7 +453,6 @@ public class MenuPedido {
         }
     }
 
-    // Opção 8 do Menu Principal - Autorizar Estorno de Pedido (Admin)
     public void autorizarEstornoPedido(Usuario admin) {
         pedidoService.carregarPedidos();
         List<Pedido> todosPedidos = pedidoService.getPedidos();

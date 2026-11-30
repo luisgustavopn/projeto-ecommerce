@@ -70,6 +70,7 @@ public class AvaliacaoService {
     }
 
     public void carregarAvaliacoes() {
+        avaliacoes.clear();
         List<String> linhas = persistencia.lerArquivo(ARQUIVO_AVALIACOES);
         for (String linha : linhas) {
             String[] partes = linha.split(";");
@@ -105,6 +106,16 @@ public class AvaliacaoService {
         List<Avaliacao> resultado = new ArrayList<>();
         for (Avaliacao a : avaliacoes) {
             if (a.getProduto().getId().equals(produtoId)) {
+                resultado.add(a);
+            }
+        }
+        return resultado;
+    }
+
+    public List<Avaliacao> listarPorUsuario(String usuarioId) {
+        List<Avaliacao> resultado = new ArrayList<>();
+        for (Avaliacao a : avaliacoes) {
+            if (a.getAutor().getId().equals(usuarioId)) {
                 resultado.add(a);
             }
         }
