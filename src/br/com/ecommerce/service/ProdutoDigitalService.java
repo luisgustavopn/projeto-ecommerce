@@ -25,6 +25,7 @@ public class ProdutoDigitalService {
         String id = "PROD-DIGITAL-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
         ProdutoDigital novoProdDigital = new ProdutoDigital(id, nome, descricao, precoBase, estoque, urlDownLoad, tamanhoMb);
         novoProdDigital.gerarChaveAcesso();
+        novoProdDigital.setAtivo(true);
         persistencia.salvarObjeto(novoProdDigital, ARQUIVO_PRODUTOS_DIGITAIS);
         return novoProdDigital;
     }
@@ -40,6 +41,8 @@ public class ProdutoDigitalService {
                         Double.parseDouble(partes[3]), Integer.parseInt(partes[4]),
                         partes[5], Double.parseDouble(partes[6])
                 );
+                
+                produtoDigital.setAtivo(Boolean.parseBoolean(partes[7]));
                 produtosDigitais.add(produtoDigital);
             }
         }

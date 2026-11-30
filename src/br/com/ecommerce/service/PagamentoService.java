@@ -66,13 +66,9 @@ public class PagamentoService {
 	public Pagamento buscarPagamentoPeloId(String idPagamento) {
 		
 		for(Pagamento p: pagamentos) {
-			
-			String[] partes = p.formatarLinhaArquivo().split(";");
-			
-			if(partes[0].equals(idPagamento)){
+			if(p.getId().equals(idPagamento)){
 				return p;
 			}
-			
 		}
 		
 		return null;

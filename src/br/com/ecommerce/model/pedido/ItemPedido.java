@@ -64,7 +64,7 @@ public class ItemPedido implements ObjetoSerializavel {
 
 	@Override
     public String toString() {
-        return produto.getNome() + " (x" + quantidade + ") - R$ " + calcularSubtotal();
+        return "Id do Item: " + id + " - " + produto.getNome() + " (x" + quantidade + ") - R$ " + calcularSubtotal();
     }
 
 	@Override

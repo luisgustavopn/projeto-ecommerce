@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import br.com.ecommerce.exception.AcessoNegadoException;
 import br.com.ecommerce.exception.AutenticacaoInvalidaException;
+import br.com.ecommerce.model.pedido.Carrinho;
 import br.com.ecommerce.model.usuario.Usuario;
 import br.com.ecommerce.util.PersistenciaUtil;
 
@@ -14,9 +15,11 @@ public class UsuarioService {
     private static final String ARQUIVO_USUARIOS = "usuarios.txt";
     private List<Usuario> usuarios;
     private PersistenciaUtil persistencia;
+    private CarrinhoService carrinhoService;
 
     public UsuarioService() {
         this.persistencia = new PersistenciaUtil();
+        this.carrinhoService = new CarrinhoService();
         this.usuarios = new ArrayList<>();
         carregarUsuarios();
     }
@@ -25,7 +28,7 @@ public class UsuarioService {
         List<String> linhas = persistencia.lerArquivo(ARQUIVO_USUARIOS);
         for (String linha : linhas) {
             String[] partes = linha.split(";");
-            if (partes.length >= 9) {
+            if (partes.length >= 10) {
                 Usuario u = new Usuario(partes[0], partes[1], partes[2], partes[3], partes[4]);
                 u.adicionarPontosFidelidade(Integer.parseInt(partes[5]));
                 if (!partes[6].equals("N/A")) u.setMatricula(partes[6]);
@@ -36,6 +39,10 @@ public class UsuarioService {
                         u.adicionarPermissao(perm);
                     }
                 }
+                
+                Carrinho c = carrinhoService.buscarCarrinhoPeloId(partes[9]);
+                u.setCarrinho(c != null ? c : new Carrinho());
+                
                 usuarios.add(u);
             }
         }
@@ -46,8 +53,13 @@ public class UsuarioService {
         String id = "CLI-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
         Usuario cliente = new Usuario(id, nome, email, senha, cpf);
         atribuirPermissoesCliente(cliente);
-
+        
+        Carrinho c = new Carrinho();
+        carrinhoService.salvarCarrinho(c);
+        
         usuarios.add(cliente);
+        cliente.setCarrinho(c);
+        
         persistencia.salvarObjeto(cliente, ARQUIVO_USUARIOS);
         return cliente;
     }

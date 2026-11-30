@@ -43,7 +43,7 @@ public class ProdutoFisico extends Produto implements ObjetoSerializavel {
 
 		@Override
 		public String formatarLinhaArquivo() {
-			return id + ";" + nome + ";" + descricao + ";" + precoBase + ";" + estoque + ";" + pesoKg + ";" + alturaCm + ";" + larguraCm + ";" + profundidadeCm;
+			return id + ";" + nome + ";" + descricao + ";" + precoBase + ";" + estoque + ";" + pesoKg + ";" + alturaCm + ";" + larguraCm + ";" + profundidadeCm + ";" + getAtivo();
 		}
 
 		//Getters e Setters

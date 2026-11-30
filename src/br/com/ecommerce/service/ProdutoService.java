@@ -1,0 +1,45 @@
+package br.com.ecommerce.service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import br.com.ecommerce.model.produto.Produto;
+
+public class ProdutoService {
+	
+	ProdutoDigitalService produtoDigitalService;
+	ProdutoFisicoService produtoFisicoService;
+	List<Produto> produtos;
+	
+	public ProdutoService() {
+		produtoDigitalService = new ProdutoDigitalService();
+		produtoFisicoService = new ProdutoFisicoService();
+		produtos = new ArrayList<>();
+		carregarProdutos();
+	}
+	
+	public void carregarProdutos() {
+		
+		for(Produto p: produtoDigitalService.carregarProdutosDigitais()) {
+			produtos.add(p);
+		}
+		
+		for(Produto p: produtoFisicoService.carregarProdutosFisicos()) {
+			produtos.add(p);
+		}
+		
+	}
+	
+	public Produto buscarProdutoPeloId(String idProduto) {
+		
+		for(Produto p: produtos) {
+			if(p.getId().equals(idProduto)) {
+				return p;
+			}
+		}
+		
+		return null;
+	}
+	
+	
+}

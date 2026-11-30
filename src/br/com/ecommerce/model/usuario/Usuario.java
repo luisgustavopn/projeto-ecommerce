@@ -88,20 +88,64 @@ public class Usuario implements ObjetoSerializavel {
 		String permsStr = String.join(",", permissoes);
 		String matStr = (matricula != null) ? matricula : "N/A";
 		String setStr = (setor != null) ? setor : "N/A";
-		return id + ";" + nome + ";" + email + ";" + senha + ";" + cpf + ";" + pontosFidelidades + ";" + matStr + ";" + setStr + ";" + permsStr;
+		String setCarr = carrinho != null ? carrinho.getId() : "N/A";
+		return id + ";" + nome + ";" + email + ";" + senha + ";" + cpf + ";" + pontosFidelidades + ";" + matStr + ";" + setStr + ";" + permsStr + ";" + setCarr;
 	}
 
-	public String getId() { return id; }
-	public String getNome() { return nome; }
-	public void setNome(String nome) { this.nome = nome; }
-	public String getEmail() { return email; }
-	public String getCpf() { return cpf; }
-	public int getPontosFidelidades() { return pontosFidelidades; }
-	public Carrinho getCarrinho() { return carrinho; }
-	public List<Endereco> getEnderecos() { return enderecos; }
-	public List<String> getPermissoes() { return new ArrayList<>(permissoes); }
-	public String getMatricula() { return matricula; }
-	public void setMatricula(String matricula) { this.matricula = matricula; }
-	public String getSetor() { return setor; }
-	public void setSetor(String setor) { this.setor = setor; }
+	public String getId() {
+		return id;
+	}
+
+	public String getNome() {
+		return nome;
+	}
+
+	public void setNome(String nome) {
+		this.nome = nome;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public String getCpf() {
+		return cpf;
+	}
+
+	public int getPontosFidelidades() {
+		return pontosFidelidades;
+	}
+
+	public Carrinho getCarrinho() {
+		return carrinho;
+	}
+
+	public List<Endereco> getEnderecos() {
+		return enderecos;
+	}
+
+	public List<String> getPermissoes() {
+		return new ArrayList<>(permissoes);
+	}
+
+	public String getMatricula() {
+		return matricula;
+	}
+
+	public void setMatricula(String matricula) {
+		this.matricula = matricula;
+	}
+
+	public String getSetor() {
+		return setor;
+	}
+
+	public void setSetor(String setor) {
+		this.setor = setor;
+	}
+
+	public void setCarrinho(Carrinho carrinho) {
+		this.carrinho = carrinho;
+	}
+	
 }
