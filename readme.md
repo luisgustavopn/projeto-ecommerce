@@ -6,7 +6,7 @@ Aplicação desenvolvida em Java aplicando os pilares da Programação Orientada
 
 ## Identificação do Grupo e Entrega
 
-* **Instituição / Disciplina:** Univerisidade Federal do Rio Grande do Norte / Linguagem de Programação II
+* **Instituição / Disciplina:** Universidade Federal do Rio Grande do Norte / Linguagem de Programação II
 * **Professor:** Jerffeson Gomes Dutra
 * **Turma / Planilha de Apresentação:** Turma 05 / Grupo 04
 * **Repositório GitHub:** https://github.com/luisgustavopn/projeto-ecommerce
@@ -22,7 +22,36 @@ Aplicação desenvolvida em Java aplicando os pilares da Programação Orientada
 
 ## Como Executar a Aplicação
 
-[Mostrar como executar]
+### Pré-requisitos
+* **Java JDK 17** ou superior instalado (`java -version` e `javac -version`).
+
+### Opção 1 — Pela IDE (IntelliJ IDEA, VS Code ou Eclipse)
+1. Clone o repositório:
+   ```bash
+   git clone https://github.com/luisgustavopn/projeto-ecommerce.git
+   ```
+2. Abra a pasta `projeto-ecommerce` na IDE de sua preferência.
+3. Localize o arquivo `src/br/com/ecommerce/Main.java` e clique em **Run** (`main`).
+
+### Opção 2 — Pelo Terminal
+
+**No Windows (PowerShell):**
+```powershell
+git clone https://github.com/luisgustavopn/projeto-ecommerce.git
+cd projeto-ecommerce
+mkdir out
+javac -encoding UTF-8 -d out (Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName })
+java -cp out br.com.ecommerce.Main
+```
+
+**No Linux / macOS:**
+```bash
+git clone https://github.com/luisgustavopn/projeto-ecommerce.git
+cd projeto-ecommerce
+mkdir -p out
+javac -encoding UTF-8 -d out $(find src -name "*.java")
+java -cp out br.com.ecommerce.Main
+```
 
 > **Nota sobre Persistência:** Ao iniciar, a aplicação carrega automaticamente os registros salvos nos arquivos locais (`usuarios.txt`, `enderecos.txt`, etc.) e executa o inicializador de dados caso o ambiente esteja vazio.
 
@@ -77,7 +106,7 @@ A classe `Pedido` possui ciclo de vida controlado pelo enum `StatusPedido` com v
 1. **Unicidade de E-mail:** Não é permitido cadastrar dois usuários com o mesmo e-mail no sistema (`UsuarioService`).
 2. **Controle de Acesso por Permissão:** Apenas usuários com a permissão `AUTORIZAR_ESTORNO` podem cancelar um pedido pago e disparar o estorno (`Usuario.autorizarEstorno()`).
 3. **Acúmulo de Pontos de Fidelidade:** A cada **R$ 10,00** efetivamente pagos em um pedido aprovado, o cliente acumula **1 ponto de fidelidade** (`(int) (valorPago / 10)`).
-4. **Resgate de Pontos de Fidelidade:** Cada ponto acumulado equivale a **R$ 0,50 de desconto** no fechamento de uma nova compra, limitado ao valor total do pedido (impedindo valor negativo).
+4. **Resgate de Pontos de Fidelidade:** Cada ponto acumulado equivale a **R$ 1,00 de desconto** no fechamento de uma nova compra, limitado ao valor total do pedido (impedindo valor negativo). Os pontos gerados na compra consideram apenas o valor efetivamente pago após os descontos.
 5. **Estorno de Pontos em Cancelamento:** Caso um pedido pago seja cancelado via estorno, os pontos gerados por aquela compra são estornados do saldo do cliente.
 6. **Validação de Estoque no Carrinho/Pedido:** Não é permitido finalizar a compra de um `ProdutoFisico` em quantidade superior ao estoque disponível (`EstoqueInsuficienteException`).
 7. **Cálculo Diferenciado de Frete por UF:** `ProdutoFisico` calcula frete escalonado conforme a `UnidadeFederativa` de destino (variando de R$ 0,00 no RN até R$ 50,00 para estados da região Norte/Centro-Oeste), enquanto `ProdutoDigital` tem frete zerado e entrega imediata.
@@ -246,19 +275,23 @@ direction BT
     }
 
     class Carrinho {
+        -String id
         -LocalDateTime ultimaAtualizacao
         +Carrinho()
         +adicionarItem(Produto p, int qtd) void
         +removerItem(String produtoId) void
         +calcularSubtotal() double
         +limpar() void
+        +formatarLinhaArquivo() String
     }
 
     class ItemPedido {
+        -String id
         -int quantidade
         -double preco
         +ItemPedido(Produto produto, int quantidade)
         +calcularSubtotal() double
+        +formatarLinhaArquivo() String
     }
 
     class CupomDesconto {
@@ -271,6 +304,7 @@ direction BT
         +isValido(double valorPedido) boolean
         +aplicarDesconto(double valorPedido) double
         +registrarUso() void
+        +formatarLinhaArquivo() String
     }
 
     class Avaliacao {
@@ -279,6 +313,7 @@ direction BT
         -String comentario
         -LocalDate dataAvaliacao
         +Avaliacao(Long id, int nota, String comentario, Usuario autor, Produto produto)
+        +formatarLinhaArquivo() String
     }
 
     class StatusPedido {
@@ -298,13 +333,17 @@ direction BT
         -double valorDesconto
         -double valorTotal
         -StatusPedido status
-        +Pedido(String id, Usuario cliente, Endereco entrega, List~ItemPedido~ itens)
+        -int pontosUsados
+        -int pontosGerados
+        +Pedido(String id, Usuario usuario, Endereco entrega, List~ItemPedido~ itens)
         +aplicarCupom(CupomDesconto cupom) void
+        +aplicarPontosFidelidade(int pontos) void
         +confirmarPagamento(Pagamento metodo) void
         +avancarParaSeparacao() void
         +despacharPedido() void
         +confirmarEntrega() void
         +cancelarPedido() void
+        +formatarLinhaArquivo() String
     }
 
     class Pagamento {
@@ -325,8 +364,8 @@ direction BT
     class PagamentoCartaoCredito {
         -String numero
         -String nomeTitular
-        -String cvv
-        -Date vencimento
+        -String cv
+        -LocalDate vencimento
         -int parcelas
         +PagamentoCartaoCredito(String numero, String titular, int parcelas)
         +processar(double valorTotal) boolean
@@ -348,6 +387,11 @@ direction BT
     ObjetoSerializavel <|.. Endereco
     ObjetoSerializavel <|.. ProdutoFisico
     ObjetoSerializavel <|.. ProdutoDigital
+    ObjetoSerializavel <|.. Carrinho
+    ObjetoSerializavel <|.. ItemPedido
+    ObjetoSerializavel <|.. CupomDesconto
+    ObjetoSerializavel <|.. Avaliacao
+    ObjetoSerializavel <|.. Pedido
     ObjetoSerializavel <|.. PagamentoPix
     ObjetoSerializavel <|.. PagamentoCartaoCredito
     ObjetoSerializavel <|.. PagamentoBoleto
@@ -367,9 +411,9 @@ direction BT
     Avaliacao "0..*" --> "1" Usuario : escrita por
     Avaliacao "0..*" --> "1" Produto : avalia
     Pedido "0..*" --> "1" Usuario : realizado por
-    Pedido "0..*" --> "1" Endereco : entregue em
+    Pedido "0..*" --> "0..1" Endereco : entregue em
     Pedido "1" *-- "1..*" ItemPedido : possui
     Pedido "0..*" --> "0..1" CupomDesconto : utiliza
     Pedido --> "1" StatusPedido : estado atual
-    Pedido "1" *-- "1" Pagamento : pago via
+    Pedido "1" *-- "0..1" Pagamento : pago via
 ```

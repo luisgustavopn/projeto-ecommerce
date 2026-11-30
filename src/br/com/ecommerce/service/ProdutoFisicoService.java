@@ -30,11 +30,12 @@ public class ProdutoFisicoService{
     }
 
     public List<ProdutoFisico> carregarProdutosFisicos(){
+        produtosFisicos.clear();
         List<String> linhas = persistencia.lerArquivo(ARQUIVO_PRODUTOS_FISICOS);
         for (String linha : linhas) {
             String[] partes = linha.split(";");
 
-            if (partes.length >= 8) {
+            if (partes.length >= 9) {
                 String id = partes[0];
                 String nome = partes[1];
                 String descricao = partes[2];

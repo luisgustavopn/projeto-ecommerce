@@ -17,6 +17,7 @@ public class CarrinhoService {
 	
 	public CarrinhoService() {
 		this.persistencia = new PersistenciaUtil();
+		this.itemPedidoService = new ItemPedidoService();
 		this.carrinhos = new ArrayList<>();
 	}
 	

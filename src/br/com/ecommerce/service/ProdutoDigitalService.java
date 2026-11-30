@@ -30,10 +30,11 @@ public class ProdutoDigitalService {
     }
 
     public List<ProdutoDigital> carregarProdutosDigitais(){
+        produtosDigitais.clear();
         List<String> linhas = persistencia.lerArquivo(ARQUIVO_PRODUTOS_DIGITAIS);
         for (String linha : linhas) {
             String[] partes = linha.split(";");
-            if (partes.length >= 6) {
+            if (partes.length >= 7) {
                 ProdutoDigital produtoDigital = new ProdutoDigital(
                         partes[0], partes[1], partes[2],
                         Double.parseDouble(partes[3]), Integer.parseInt(partes[4]),
