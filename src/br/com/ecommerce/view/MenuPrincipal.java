@@ -216,11 +216,10 @@ public class MenuPrincipal {
     		
     		
     		System.out.println("\n1 - Adicionar um produto");
-    		System.out.println("2 - Alterar quantidade de um produto");
-    		System.out.println("3 - Remover Produto");
-    		System.out.println("4 - Aplicar Cupom de desconto");
-    		System.out.println("5 - Esvaziar Carrinho");
-    		System.out.println("6 - Finalizar Compra");
+    		System.out.println("2 - Remover Produto");
+    		System.out.println("3 - Aplicar Cupom de desconto");
+    		System.out.println("4 - Esvaziar Carrinho");
+    		System.out.println("5 - Finalizar Compra");
     		System.out.println("0 - Voltar ao menu principal");
     		
     		
@@ -232,6 +231,16 @@ public class MenuPrincipal {
 					adicionarProduto(usuarioLogado);
 					break;
 				case 2:
+					removerProduto(usuarioLogado);
+					break;
+				case 3:
+					System.out.println("Em breve");
+					break;
+				case 4:
+					System.out.println("Em breve");
+					break;
+				case 5:
+					System.out.println("Em breve");
 					break;
 			}
     	}
@@ -275,6 +284,28 @@ public class MenuPrincipal {
 		carrinhoService.editarCarrinho(usuarioLogado.getCarrinho());
 		
 		System.out.println("O produto " + p.getNome() + " foi adicionado ao carrinho!");
+    	
+    }
+    
+    public void removerProduto(Usuario usuarioLogado) {
+    	
+    	if(usuarioLogado.getCarrinho().getItens().size() > 0  && usuarioLogado.getCarrinho().getItens() != null) {
+			System.out.println("\nProdutos Adicionados ao carrinho:");
+			for(ItemPedido i: usuarioLogado.getCarrinho().getItens()) {
+				System.out.println(i + "\n");
+			}
+		} else {
+			System.out.println("\nNenhum Item foi adicionado ao carrinho!");
+		}
+    	
+    	System.out.println("Digite o id do Item que deseja remover");
+    	ItemPedido i = itemPedidoService.buscarItemPedidoPeloId(scanner.nextLine());
+    	
+    	usuarioLogado.getCarrinho().removerItem(i.getProduto().getId());
+    	itemPedidoService.removerItemPedido(i);
+    	carrinhoService.editarCarrinho(usuarioLogado.getCarrinho());
+    	
+    	System.out.println("O item do produto foi removido do seu carrinho!");
     	
     }
 

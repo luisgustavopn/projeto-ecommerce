@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import br.com.ecommerce.model.pedido.Carrinho;
 import br.com.ecommerce.model.pedido.ItemPedido;
 import br.com.ecommerce.model.produto.Produto;
 import br.com.ecommerce.util.PersistenciaUtil;
@@ -34,6 +33,11 @@ public class ItemPedidoService {
 		int indice = itensPedidos.indexOf(antigo);
 		itensPedidos.set(indice, editado);
 		persistencia.editarObjeto(antigo, editado, ARQUIVO_ITENSPEDIDOS);
+	}
+	
+	public void removerItemPedido(ItemPedido i) {
+		itensPedidos.remove(i);
+		persistencia.removerObjeto(i, ARQUIVO_ITENSPEDIDOS);
 	}
 	
 	public void carregarItensPedidos() {
