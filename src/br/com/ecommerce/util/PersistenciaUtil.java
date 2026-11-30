@@ -9,9 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PersistenciaUtil {
-	
+
 	public void salvarObjeto(ObjetoSerializavel objeto, String nomeArquivo) {
-		
+
 		try (BufferedWriter bw = new BufferedWriter(new FileWriter(nomeArquivo, true))){
 			bw.write(objeto.formatarLinhaArquivo());
 			bw.newLine();
@@ -19,9 +19,9 @@ public class PersistenciaUtil {
 		} catch (IOException e) {
 			System.err.println("Erro ao escrever no arquivo" + e.getMessage());
 		}
-		
+
 	}
-	
+
 	public void editarObjeto(ObjetoSerializavel objetoAntigo, ObjetoSerializavel objetoEditado, String nomeArquivo) {
 
 		List<String> dados = lerArquivo(nomeArquivo);
@@ -33,7 +33,8 @@ public class PersistenciaUtil {
 
 			try (BufferedWriter bw = new BufferedWriter(new FileWriter(nomeArquivo))) {
 
-				bw.write(String.join("\n", dados));
+				bw.write(String.join(System.lineSeparator(), dados));
+				bw.newLine();
 
 				System.out.println("Objeto editado com sucesso!");
 
@@ -45,38 +46,43 @@ public class PersistenciaUtil {
 			System.out.println("Objeto não encontrado!");
 		}
 	}
-	
+
 	public void removerObjeto(ObjetoSerializavel objeto, String nomeArquivo) {
 		List<String> dados = lerArquivo(nomeArquivo);
 		dados.remove(objeto.formatarLinhaArquivo());
-		
+
 		try (BufferedWriter bw = new BufferedWriter(new FileWriter(nomeArquivo))) {
 
-			bw.write(String.join("\n", dados));
+			if (!dados.isEmpty()) {
+				bw.write(String.join(System.lineSeparator(), dados));
+				bw.newLine();
+			}
 
 			System.out.println("Objeto removido com sucesso!");
 
 		} catch (IOException e) {
 			System.err.println("Erro ao remover o objeto no arquivo: " + e.getMessage());
 		}
-		
+
 	}
-	
+
 	public List<String> lerArquivo(String nomeArquivo) {
-		
+
 		List<String> dados = new ArrayList<String>();
-		
+
 		try (BufferedReader br =  new BufferedReader(new FileReader(nomeArquivo))) {
 			String linha = "";
-			
+
 			while((linha = br.readLine()) != null) {
-				dados.add(linha);
+				if (!linha.trim().isEmpty()) {
+					dados.add(linha);
+				}
 			}
-			
+
 		} catch (Exception e) {
 			System.out.println("Erro: " + e.getMessage());
 		}
-		
+
 		return dados;
 	}
 

@@ -5,23 +5,21 @@ import java.util.Scanner;
 
 import br.com.ecommerce.exception.AcessoNegadoException;
 import br.com.ecommerce.exception.AutenticacaoInvalidaException;
+import br.com.ecommerce.model.Avaliacao;
 import br.com.ecommerce.model.pedido.ItemPedido;
 import br.com.ecommerce.model.produto.Produto;
 import br.com.ecommerce.model.produto.ProdutoDigital;
 import br.com.ecommerce.model.produto.ProdutoFisico;
 import br.com.ecommerce.model.usuario.Usuario;
-import br.com.ecommerce.service.CarrinhoService;
-import br.com.ecommerce.service.ItemPedidoService;
-import br.com.ecommerce.service.ProdutoDigitalService;
-import br.com.ecommerce.service.ProdutoFisicoService;
-import br.com.ecommerce.service.ProdutoService;
-import br.com.ecommerce.service.UsuarioService;
+import br.com.ecommerce.service.*;
 
 public class MenuPrincipal {
 
     private Scanner scanner;
     private UsuarioService usuarioService;
     private MenuUsuario menuUsuario;
+    private PedidoService pedidoService = new PedidoService();
+    private AvaliacaoService avaliacaoService;
     private ProdutoFisicoService produtoFisicoService = new ProdutoFisicoService();
     private ProdutoDigitalService produtoDigitalService = new ProdutoDigitalService();
     private ProdutoService produtoService = new ProdutoService();
@@ -31,6 +29,7 @@ public class MenuPrincipal {
     public MenuPrincipal() {
         this.scanner = new Scanner(System.in);
         this.usuarioService = new UsuarioService();
+        this.avaliacaoService = new AvaliacaoService(this.pedidoService, this.usuarioService);
         this.menuUsuario = new MenuUsuario(scanner);
     }
 
@@ -38,6 +37,7 @@ public class MenuPrincipal {
     public MenuPrincipal(UsuarioService usuarioService) {
         this.scanner = new Scanner(System.in);
         this.usuarioService = usuarioService;
+        this.avaliacaoService = new AvaliacaoService(this.pedidoService, this.usuarioService);
         this.menuUsuario = new MenuUsuario(scanner);
     }
 
@@ -147,9 +147,7 @@ public class MenuPrincipal {
                 switch (opcao) {
                     case 1:
                         usuarioService.validarPermissao(usuario, "COMPRAR_PRODUTO");
-                        System.out.println("\n---------- PRODUTOS DISPONÍVEIS ----------\n");
-                        exibirCatalogoDeProdutosDigitais();
-                        exibirCatalogoDeProdutosFisicos();
+                        explorarCatalogo(usuario);
                         break;
                     case 2:
                         usuarioService.validarPermissao(usuario, "GERENCIAR_CARRINHO");
@@ -415,6 +413,88 @@ public class MenuPrincipal {
                 produtoFisico.getAlturaCm() + ";" +
                 produtoFisico.getLarguraCm() + ";" +
                 produtoFisico.getProfundidadeCm());
+    }
+
+    private void explorarCatalogo(Usuario usuario) {
+        int opcao = -1;
+        while (opcao != 0) {
+            System.out.println("\n---------- PRODUTOS DISPONÍVEIS ----------\n");
+            exibirCatalogoDeProdutosDigitais();
+            exibirCatalogoDeProdutosFisicos();
+
+            System.out.println("--------------------------------------------------");
+            System.out.println("1 - Avaliar um Produto");
+            System.out.println("2 - Ver Avaliações de um Produto");
+            System.out.println("0 - Voltar ao Menu Principal");
+            System.out.println("--------------------------------------------------");
+            System.out.print("Escolha uma opção: ");
+
+            opcao = lerInteiro();
+
+            switch (opcao) {
+                case 1:
+                    avaliarProduto(usuario);
+                    break;
+                case 2:
+                    visualizarAvaliacoesProduto();
+                    break;
+                case 0:
+                    break;
+                default:
+                    System.out.println("[AVISO] Opção inválida!");
+            }
+        }
+    }
+
+    private void avaliarProduto(Usuario usuario) {
+        try {
+            usuarioService.validarPermissao(usuario, "AVALIAR_PRODUTO");
+
+            System.out.print("\nDigite o ID do produto que deseja avaliar: ");
+            String produtoId = scanner.nextLine();
+            Produto produto = produtoService.buscarProdutoPeloId(produtoId);
+
+            if (produto == null) {
+                System.out.println("[ERRO] Produto não encontrado com o ID informado.");
+                return;
+            }
+
+            System.out.print("Digite uma nota de 1 a 5: ");
+            int nota = lerInteiro();
+
+            System.out.print("Digite seu comentário: ");
+            String comentario = scanner.nextLine();
+
+            Avaliacao avaliacao = avaliacaoService.cadastrarAvaliacao(nota, comentario, usuario, produto);
+            System.out.println("\n[OK] Avaliação (" + avaliacao.getId() + ") registrada com sucesso para " + produto.getNome() + "!");
+        } catch (AcessoNegadoException e) {
+            System.out.println("\n[ACESSO NEGADO] " + e.getMessage());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("\n[ERRO] " + e.getMessage());
+        }
+    }
+
+    private void visualizarAvaliacoesProduto() {
+        System.out.print("\nDigite o ID do produto para ver as avaliações: ");
+        String produtoId = scanner.nextLine();
+        Produto produto = produtoService.buscarProdutoPeloId(produtoId);
+
+        if (produto == null) {
+            System.out.println("[ERRO] Produto não encontrado.");
+            return;
+        }
+
+        List<Avaliacao> lista = avaliacaoService.listarPorProduto(produtoId);
+        System.out.println("\n--- AVALIAÇÕES DE: " + produto.getNome() + " ---");
+        if (lista.isEmpty()) {
+            System.out.println("Este produto ainda não possui avaliações.");
+        } else {
+            double media = avaliacaoService.calcularMediaProduto(produtoId);
+            System.out.printf("Média Geral: %.1f / 5.0 (%d avaliação(ões))\n\n", media, lista.size());
+            for (Avaliacao a : lista) {
+                System.out.println(a);
+            }
+        }
     }
 
     private int lerInteiro() {

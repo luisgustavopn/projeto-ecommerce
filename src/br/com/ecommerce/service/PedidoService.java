@@ -1,5 +1,6 @@
 package br.com.ecommerce.service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -17,10 +18,15 @@ public class PedidoService {
     private static final String ARQUIVO_PEDIDOS = "pedidos.txt";
     private List<Pedido> pedidos;
     private PersistenciaUtil persistencia;
+    private UsuarioService usuarioService;
+    private ItemPedidoService itemPedidoService;
 
     public PedidoService() {
         this.persistencia = new PersistenciaUtil();
         this.pedidos = new ArrayList<>();
+        this.usuarioService = new UsuarioService();
+        this.itemPedidoService = new ItemPedidoService();
+        carregarPedidos();
     }
 
     public Pedido criarPedido(Usuario usuario, Endereco entrega, List<ItemPedido> itens) {
@@ -29,6 +35,49 @@ public class PedidoService {
         pedidos.add(pedido);
         persistencia.salvarObjeto(pedido, ARQUIVO_PEDIDOS);
         return pedido;
+    }
+
+    public void carregarPedidos() {
+        pedidos.clear();
+        List<String> linhas = persistencia.lerArquivo(ARQUIVO_PEDIDOS);
+
+        for (String linha : linhas) {
+            String[] partes = linha.split(";");
+            if (partes.length < 10) {
+                continue;
+            }
+
+            String id = partes[0];
+            LocalDateTime dataCriacao = LocalDateTime.parse(partes[1]);
+            Usuario usuario = buscarUsuarioPorId(partes[2]);
+            double valorFrete = Double.parseDouble(partes[5]);
+            double valorDesconto = Double.parseDouble(partes[6]);
+            double valorTotal = Double.parseDouble(partes[7]);
+            StatusPedido status = StatusPedido.valueOf(partes[8]);
+
+            List<ItemPedido> itensDoPedido = new ArrayList<>();
+            String[] idsItens = partes[9].split(",");
+            for (String idItem : idsItens) {
+                ItemPedido item = itemPedidoService.buscarItemPedidoPeloId(idItem.trim());
+                if (item != null) {
+                    itensDoPedido.add(item);
+                }
+            }
+
+            if (usuario != null && !itensDoPedido.isEmpty()) {
+                pedidos.add(new Pedido(id, dataCriacao, usuario, null, itensDoPedido,
+                        valorFrete, valorDesconto, valorTotal, status));
+            }
+        }
+    }
+
+    private Usuario buscarUsuarioPorId(String idUsuario) {
+        for (Usuario u : usuarioService.getUsuarios()) {
+            if (u.getId().equals(idUsuario)) {
+                return u;
+            }
+        }
+        return null;
     }
 
     public Pedido buscarPorId(String id) {
@@ -97,7 +146,6 @@ public class PedidoService {
             }
         }
 
-        // Ordenação simples do mais vendido para o menos vendido
         for (int i = 0; i < quantidades.size(); i++) {
             for (int j = i + 1; j < quantidades.size(); j++) {
                 if (quantidades.get(j) > quantidades.get(i)) {

@@ -28,12 +28,24 @@ public class CarrinhoService {
 		carrinhos.add(c);
 		persistencia.salvarObjeto(c, ARQUIVO_CARRINHOS);
 	}
-	
+
 	public void editarCarrinho(Carrinho editado) {
-		Carrinho antigo = buscarCarrinhoPeloId(editado.getId());
-		int indice = carrinhos.indexOf(antigo);
-		carrinhos.set(indice, editado);
-		persistencia.editarObjeto(antigo, editado,  ARQUIVO_CARRINHOS);
+		int indice = -1;
+		for (int i = 0; i < carrinhos.size(); i++) {
+			if (carrinhos.get(i).getId().equals(editado.getId())) {
+				indice = i;
+				break;
+			}
+		}
+
+		if (indice != -1) {
+			Carrinho antigo = carrinhos.get(indice);
+			carrinhos.set(indice, editado);
+			persistencia.editarObjeto(antigo, editado, ARQUIVO_CARRINHOS);
+		} else {
+			carrinhos.add(editado);
+			persistencia.salvarObjeto(editado, ARQUIVO_CARRINHOS);
+		}
 	}
 	
 	public Carrinho buscarCarrinhoPeloId(String idCarrinho) {

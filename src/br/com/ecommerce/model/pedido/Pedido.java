@@ -63,6 +63,20 @@ public class Pedido implements ObjetoSerializavel {
         calcularValores();
     }
 
+    public Pedido(String id, LocalDateTime dataCriacao, Usuario usuario, Endereco entrega,
+                  List<ItemPedido> itens, double valorFrete, double valorDesconto,
+                  double valorTotal, StatusPedido status) {
+        this.id = id;
+        this.dataCriacao = dataCriacao;
+        this.usuario = usuario;
+        this.enderecoEntrega = entrega;
+        this.itens = new ArrayList<>(itens);
+        this.valorFrete = valorFrete;
+        this.valorDesconto = valorDesconto;
+        this.valorTotal = valorTotal;
+        this.status = status;
+    }
+
     private void calcularValores() {
         double subtotal = 0;
         double frete = 0;
@@ -103,7 +117,7 @@ public class Pedido implements ObjetoSerializavel {
             throw new CupomInvalidoException("Cupom não pode ser nulo.");
         }
         if (this.cupom != null) {
-            throw new CupomInvalidoException("Este pedido já possui um cupom aplicado.");
+            throw new TransicaoStatusInvalidaException("Este pedido já possui um cupom aplicado.");
         }
 
         double subtotal = calcularSubtotalItens();
@@ -300,8 +314,16 @@ public class Pedido implements ObjetoSerializavel {
     public String formatarLinhaArquivo() {
         String cupomStr = (cupom != null) ? cupom.getCodigo() : "N/A";
         String cepStr = (enderecoEntrega != null) ? enderecoEntrega.getCep() : "DIGITAL";
+        StringBuilder itensStr = new StringBuilder();
+        for (int i = 0; i < itens.size(); i++) {
+            itensStr.append(itens.get(i).getId());
+            if (i < itens.size() - 1) {
+                itensStr.append(",");
+            }
+        }
         return id + ";" + dataCriacao + ";" + usuario.getId() + ";" + cepStr + ";" + cupomStr
-                + ";" + valorFrete + ";" + valorDesconto + ";" + valorTotal + ";" + status;
+                + ";" + valorFrete + ";" + valorDesconto + ";" + valorTotal + ";" + status
+                + ";" + itensStr.toString();
     }
 
     @Override
