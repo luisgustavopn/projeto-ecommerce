@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import br.com.ecommerce.model.produto.ProdutoFisico;
+import br.com.ecommerce.util.ObjetoSerializavel;
 import br.com.ecommerce.util.PersistenciaUtil;
 
 public class ProdutoFisicoService{
@@ -55,5 +56,16 @@ public class ProdutoFisicoService{
             }
         }
         return produtosFisicos;
+    }
+
+    public void atualizarProdutoNoArquivo(ProdutoFisico produto) {
+        List<String> linhas = persistencia.lerArquivo(ARQUIVO_PRODUTOS_FISICOS);
+        for (String linha : linhas) {
+            if (linha.startsWith(produto.getId() + ";")) {
+                ObjetoSerializavel antigo = () -> linha;
+                persistencia.editarObjeto(antigo, produto, ARQUIVO_PRODUTOS_FISICOS);
+                return;
+            }
+        }
     }
 }

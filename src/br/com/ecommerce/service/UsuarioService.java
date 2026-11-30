@@ -8,6 +8,7 @@ import br.com.ecommerce.exception.AcessoNegadoException;
 import br.com.ecommerce.exception.AutenticacaoInvalidaException;
 import br.com.ecommerce.model.pedido.Carrinho;
 import br.com.ecommerce.model.usuario.Usuario;
+import br.com.ecommerce.util.ObjetoSerializavel;
 import br.com.ecommerce.util.PersistenciaUtil;
 
 public class UsuarioService {
@@ -108,6 +109,17 @@ public class UsuarioService {
     public void validarPermissao(Usuario usuario, String permissaoNecessaria) throws AcessoNegadoException {
         if (usuario == null || !usuario.temPermissao(permissaoNecessaria)) {
             throw new AcessoNegadoException("Acesso negado! Permissão necessária: " + permissaoNecessaria);
+        }
+    }
+
+    public void atualizarUsuarioNoArquivo(Usuario usuario) {
+        List<String> linhas = persistencia.lerArquivo(ARQUIVO_USUARIOS);
+        for (String linha : linhas) {
+            if (linha.startsWith(usuario.getId() + ";")) {
+                ObjetoSerializavel antigo = () -> linha;
+                persistencia.editarObjeto(antigo, usuario, ARQUIVO_USUARIOS);
+                return;
+            }
         }
     }
 

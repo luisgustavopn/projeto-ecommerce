@@ -31,11 +31,19 @@ public class PedidoService {
     }
 
     public Pedido criarPedido(Usuario usuario, Endereco entrega, List<ItemPedido> itens) {
-        String id = "PED-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+        String id = gerarNovoId();
         Pedido pedido = new Pedido(id, usuario, entrega, itens);
+        salvarPedido(pedido);
+        return pedido;
+    }
+
+    public String gerarNovoId() {
+        return "PED-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+    }
+
+    public void salvarPedido(Pedido pedido) {
         pedidos.add(pedido);
         persistencia.salvarObjeto(pedido, ARQUIVO_PEDIDOS);
-        return pedido;
     }
 
     public void carregarPedidos() {

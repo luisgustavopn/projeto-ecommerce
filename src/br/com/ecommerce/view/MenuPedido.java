@@ -1,25 +1,282 @@
 package br.com.ecommerce.view;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
 
+import br.com.ecommerce.enums.UnidadeFederativa;
+import br.com.ecommerce.exception.CupomInvalidoException;
+import br.com.ecommerce.exception.EstoqueInsuficienteException;
 import br.com.ecommerce.exception.TransicaoStatusInvalidaException;
+import br.com.ecommerce.model.CupomDesconto;
+import br.com.ecommerce.model.Endereco;
+import br.com.ecommerce.model.pagamento.Pagamento;
+import br.com.ecommerce.model.pagamento.PagamentoBoleto;
+import br.com.ecommerce.model.pagamento.PagamentoCartaoCredito;
+import br.com.ecommerce.model.pagamento.PagamentoPix;
 import br.com.ecommerce.model.pedido.ItemPedido;
 import br.com.ecommerce.model.pedido.Pedido;
+import br.com.ecommerce.model.produto.Produto;
+import br.com.ecommerce.model.produto.ProdutoDigital;
+import br.com.ecommerce.model.produto.ProdutoFisico;
 import br.com.ecommerce.model.usuario.Usuario;
+import br.com.ecommerce.service.CarrinhoService;
+import br.com.ecommerce.service.CupomDescontoService;
+import br.com.ecommerce.service.PagamentoService;
 import br.com.ecommerce.service.PedidoService;
+import br.com.ecommerce.service.ProdutoDigitalService;
+import br.com.ecommerce.service.ProdutoFisicoService;
+import br.com.ecommerce.service.UsuarioService;
 
 public class MenuPedido {
 
     private Scanner scanner;
     private PedidoService pedidoService;
+    private CarrinhoService carrinhoService;
+    private UsuarioService usuarioService;
+    private ProdutoFisicoService produtoFisicoService;
+    private ProdutoDigitalService produtoDigitalService;
+    private CupomDescontoService cupomService;
+    private PagamentoService pagamentoService;
+    private CupomDesconto cupomSelecionado;
 
-    public MenuPedido(Scanner scanner, PedidoService pedidoService) {
+    public MenuPedido(Scanner scanner, PedidoService pedidoService, CarrinhoService carrinhoService,
+                      UsuarioService usuarioService, ProdutoFisicoService produtoFisicoService,
+                      ProdutoDigitalService produtoDigitalService) {
         this.scanner = scanner;
         this.pedidoService = pedidoService;
+        this.carrinhoService = carrinhoService;
+        this.usuarioService = usuarioService;
+        this.produtoFisicoService = produtoFisicoService;
+        this.produtoDigitalService = produtoDigitalService;
+        this.cupomService = new CupomDescontoService();
+        this.pagamentoService = new PagamentoService();
     }
 
-    // Opção 3 - Meus Pedidos (Cliente)
+    // Opção 3 do Carrinho - Aplicar Cupom de Desconto
+    public void aplicarCupomNoCarrinho(Usuario usuario) {
+        if (usuario.getCarrinho().getItens().isEmpty()) {
+            System.out.println("\n[AVISO] Adicione itens ao carrinho antes de aplicar um cupom.");
+            return;
+        }
+
+        System.out.println("\n--- APLICAR CUPOM DE DESCONTO ---");
+        List<CupomDesconto> cupons = cupomService.getCupons();
+        if (!cupons.isEmpty()) {
+            System.out.println("Cupons disponíveis:");
+            for (CupomDesconto c : cupons) {
+                System.out.println("  - " + c.getCodigo() + " (" + c.getPercentualDesconto()
+                        + "% OFF | Mínimo: R$ " + c.getValorMinimoPedido() + ")");
+            }
+        }
+
+        System.out.print("Digite o código do cupom (ou 0 para cancelar): ");
+        String codigo = scanner.nextLine().trim();
+        if (codigo.equals("0") || codigo.isEmpty()) {
+            return;
+        }
+
+        CupomDesconto cupom = cupomService.buscarPorCodigo(codigo);
+        if (cupom == null) {
+            System.out.println("[ERRO] Cupom não encontrado!");
+            return;
+        }
+
+        double subtotal = usuario.getCarrinho().calcularSubtotal();
+        if (!cupom.isValido(subtotal)) {
+            System.out.println("[ERRO] Cupom inválido, expirado ou abaixo do valor mínimo (R$ "
+                    + cupom.getValorMinimoPedido() + ").");
+            return;
+        }
+
+        this.cupomSelecionado = cupom;
+        double descontoPrevisto = subtotal * (cupom.getPercentualDesconto() / 100.0);
+        System.out.println("[OK] Cupom " + cupom.getCodigo() + " selecionado! Desconto previsto: R$ "
+                + descontoPrevisto + " (será aplicado ao finalizar a compra).");
+    }
+
+    // Opção 5 do Carrinho - Finalizar Compra
+    public void finalizarCompra(Usuario usuario) {
+        List<ItemPedido> itens = usuario.getCarrinho().getItens();
+        if (itens == null || itens.isEmpty()) {
+            System.out.println("\n[AVISO] Seu carrinho está vazio!");
+            return;
+        }
+
+        System.out.println("\n==================================================");
+        System.out.println("  FINALIZAR COMPRA");
+        System.out.println("==================================================");
+
+        boolean temProdutoFisico = false;
+        for (ItemPedido item : itens) {
+            if (!item.getProduto().isEntregaImediata()) {
+                temProdutoFisico = true;
+                break;
+            }
+        }
+
+        Endereco enderecoEntrega = null;
+        if (temProdutoFisico) {
+            enderecoEntrega = selecionarOuCadastrarEndereco(usuario);
+            if (enderecoEntrega == null) {
+                return;
+            }
+        } else {
+            System.out.println("Pedido somente digital: frete grátis e entrega imediata!");
+        }
+
+        Pedido pedido;
+        try {
+            String idPedido = pedidoService.gerarNovoId();
+            pedido = new Pedido(idPedido, usuario, enderecoEntrega, itens);
+        } catch (IllegalArgumentException e) {
+            System.out.println("[ERRO] " + e.getMessage());
+            return;
+        }
+
+        // Cupom de desconto
+        if (cupomSelecionado != null) {
+            try {
+                pedido.aplicarCupom(cupomSelecionado);
+                System.out.println("[OK] Cupom " + cupomSelecionado.getCodigo()
+                        + " aplicado! Desconto: R$ " + pedido.getValorDesconto());
+            } catch (CupomInvalidoException | TransicaoStatusInvalidaException e) {
+                System.out.println("[AVISO] Não foi possível aplicar o cupom: " + e.getMessage());
+            }
+            cupomSelecionado = null;
+        }
+
+        // Pontos de fidelidade
+        if (usuario.getPontosFidelidades() > 0 && pedido.getValorTotal() > 0) {
+            System.out.println("\nVocê tem " + usuario.getPontosFidelidades()
+                    + " pontos de fidelidade (R$ 1,00 de desconto por ponto).");
+            System.out.print("Quantos pontos deseja usar? (0 para não usar): ");
+            int pontos = lerInteiro();
+            if (pontos > 0) {
+                try {
+                    pedido.aplicarPontosFidelidade(pontos);
+                    System.out.println("[OK] " + pontos + " pontos aplicados!");
+                } catch (IllegalArgumentException | TransicaoStatusInvalidaException e) {
+                    System.out.println("[AVISO] " + e.getMessage());
+                }
+            }
+        }
+
+        System.out.println("\n--- RESUMO DO PEDIDO ---");
+        System.out.println(pedido);
+
+        Pagamento pagamento = escolherPagamento();
+        if (pagamento == null) {
+            if (pedido.getPontosUsados() > 0) {
+                usuario.adicionarPontosFidelidade(pedido.getPontosUsados());
+            }
+            System.out.println("Compra cancelada.");
+            return;
+        }
+
+        try {
+            pedido.confirmarPagamento(pagamento);
+            pagamentoService.CadastrarPagamento(pagamento);
+            pedidoService.salvarPedido(pedido);
+            usuarioService.atualizarUsuarioNoArquivo(usuario);
+            atualizarEstoqueNosArquivos(pedido);
+            if (pedido.getCupom() != null) {
+                cupomService.atualizarCupomNoArquivo(pedido.getCupom());
+            }
+
+            usuario.getCarrinho().limpar();
+            carrinhoService.editarCarrinho(usuario.getCarrinho());
+
+            System.out.println("\n[OK] Compra finalizada com sucesso!");
+            System.out.println("ID do Pedido: " + pedido.getId() + " | Status: " + pedido.getStatus());
+            System.out.println("Valor final pago: R$ " + pedido.getValorTotal());
+            System.out.println("Pontos de fidelidade ganhos: " + pedido.getPontosGerados()
+                    + " (Saldo atual: " + usuario.getPontosFidelidades() + " pts)");
+        } catch (EstoqueInsuficienteException | TransicaoStatusInvalidaException
+                | IllegalArgumentException | IllegalStateException e) {
+            if (pedido.getPontosUsados() > 0) {
+                usuario.adicionarPontosFidelidade(pedido.getPontosUsados());
+            }
+            System.out.println("\n[ERRO AO FINALIZAR COMPRA] " + e.getMessage());
+        }
+    }
+
+    private Endereco selecionarOuCadastrarEndereco(Usuario usuario) {
+        List<Endereco> enderecos = usuario.getEnderecos();
+
+        if (!enderecos.isEmpty()) {
+            System.out.println("\nSelecione o endereço de entrega:");
+            for (int i = 0; i < enderecos.size(); i++) {
+                System.out.println((i + 1) + " - " + enderecos.get(i));
+            }
+            System.out.println("0 - Informar novo endereço");
+            System.out.print("Opção: ");
+            int op = lerInteiro();
+            if (op >= 1 && op <= enderecos.size()) {
+                return enderecos.get(op - 1);
+            }
+        }
+
+        System.out.println("\n--- ENDEREÇO DE ENTREGA ---");
+        System.out.print("CEP: ");
+        String cep = scanner.nextLine();
+        System.out.print("Logradouro: ");
+        String logradouro = scanner.nextLine();
+        System.out.print("Número: ");
+        String numero = scanner.nextLine();
+        System.out.print("Cidade: ");
+        String cidade = scanner.nextLine();
+
+        UnidadeFederativa uf = null;
+        while (uf == null) {
+            System.out.print("UF (ex: RN, SP): ");
+            try {
+                uf = UnidadeFederativa.valueOf(scanner.nextLine().trim().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                System.out.println("[AVISO] Sigla de UF inválida! Tente novamente.");
+            }
+        }
+
+        Endereco novo = new Endereco(cep, logradouro, numero, cidade, uf);
+        usuario.adicionarEndereco(novo);
+        return novo;
+    }
+
+    private Pagamento escolherPagamento() {
+        System.out.println("\n--- FORMA DE PAGAMENTO ---");
+        System.out.println("1 - Pix");
+        System.out.println("2 - Cartão de Crédito (até 12x; juros acima de 3x)");
+        System.out.println("3 - Boleto Bancário");
+        System.out.println("0 - Cancelar compra");
+        System.out.print("Escolha uma opção: ");
+
+        int opcao = lerInteiro();
+        switch (opcao) {
+            case 1:
+                System.out.print("Informe a chave Pix: ");
+                String chave = scanner.nextLine().trim();
+                return new PagamentoPix(chave);
+            case 2:
+                System.out.print("Número do cartão: ");
+                String numero = scanner.nextLine().trim();
+                System.out.print("Nome do titular: ");
+                String titular = scanner.nextLine().trim();
+                System.out.print("CVV: ");
+                String cv = scanner.nextLine().trim();
+                System.out.print("Número de parcelas (1 a 12): ");
+                int parcelas = lerInteiro();
+                PagamentoCartaoCredito cartao = new PagamentoCartaoCredito(numero, titular, parcelas);
+                cartao.setCv(cv);
+                cartao.setVencimento(LocalDate.now().plusYears(2));
+                return cartao;
+            case 3:
+                return new PagamentoBoleto(LocalDate.now().plusDays(3));
+            default:
+                return null;
+        }
+    }
+
+    // Opção 3 do Menu Principal - Meus Pedidos (Cliente)
     public void exibirMeusPedidos(Usuario usuario) {
         int opcao = -1;
         while (opcao != 0) {
@@ -77,13 +334,15 @@ public class MenuPedido {
 
         try {
             pedidoService.cancelarPedido(pedido);
+            usuarioService.atualizarUsuarioNoArquivo(pedido.getUsuario());
+            atualizarEstoqueNosArquivos(pedido);
             System.out.println("[OK] Pedido " + pedido.getId() + " cancelado com sucesso!");
         } catch (TransicaoStatusInvalidaException | IllegalArgumentException e) {
             System.out.println("[ERRO] " + e.getMessage());
         }
     }
 
-    // Opção 7 - Avançar Status de Pedidos (Admin)
+    // Opção 7 do Menu Principal - Avançar Status de Pedidos (Admin)
     public void avancarStatusPedidos() {
         pedidoService.carregarPedidos();
         List<Pedido> todosPedidos = pedidoService.getPedidos();
@@ -123,7 +382,7 @@ public class MenuPedido {
         }
     }
 
-    // Opção 8 - Autorizar Estorno de Pedido (Admin)
+    // Opção 8 do Menu Principal - Autorizar Estorno de Pedido (Admin)
     public void autorizarEstornoPedido(Usuario admin) {
         pedidoService.carregarPedidos();
         List<Pedido> todosPedidos = pedidoService.getPedidos();
@@ -156,10 +415,23 @@ public class MenuPedido {
 
         try {
             pedidoService.autorizarEstorno(admin, pedido);
+            usuarioService.atualizarUsuarioNoArquivo(pedido.getUsuario());
+            atualizarEstoqueNosArquivos(pedido);
             System.out.println("[OK] Estorno autorizado! Pedido " + pedido.getId()
                     + " agora está " + pedido.getStatus() + ".");
         } catch (TransicaoStatusInvalidaException | IllegalStateException | IllegalArgumentException e) {
             System.out.println("[ERRO] " + e.getMessage());
+        }
+    }
+
+    private void atualizarEstoqueNosArquivos(Pedido pedido) {
+        for (ItemPedido item : pedido.getItens()) {
+            Produto p = item.getProduto();
+            if (p instanceof ProdutoFisico) {
+                produtoFisicoService.atualizarProdutoNoArquivo((ProdutoFisico) p);
+            } else if (p instanceof ProdutoDigital) {
+                produtoDigitalService.atualizarProdutoNoArquivo((ProdutoDigital) p);
+            }
         }
     }
 

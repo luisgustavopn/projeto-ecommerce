@@ -32,7 +32,8 @@ public class MenuPrincipal {
         this.usuarioService = new UsuarioService();
         this.avaliacaoService = new AvaliacaoService(this.pedidoService, this.usuarioService);
         this.menuUsuario = new MenuUsuario(scanner);
-        this.menuPedido = new MenuPedido(scanner, this.pedidoService);
+        this.menuPedido = new MenuPedido(scanner, this.pedidoService, this.carrinhoService,
+                this.usuarioService, this.produtoFisicoService, this.produtoDigitalService);
     }
 
     // Construtor extra caso o Job do Wermesson crie o AuthService no Main e passe para cá
@@ -41,7 +42,8 @@ public class MenuPrincipal {
         this.usuarioService = usuarioService;
         this.avaliacaoService = new AvaliacaoService(this.pedidoService, this.usuarioService);
         this.menuUsuario = new MenuUsuario(scanner);
-        this.menuPedido = new MenuPedido(scanner, this.pedidoService);
+        this.menuPedido = new MenuPedido(scanner, this.pedidoService, this.carrinhoService,
+                this.usuarioService, this.produtoFisicoService, this.produtoDigitalService);
     }
 
     public void iniciar() {
@@ -235,13 +237,13 @@ public class MenuPrincipal {
 					removerProduto(usuarioLogado);
 					break;
 				case 3:
-					System.out.println("Em breve");
+					menuPedido.aplicarCupomNoCarrinho(usuarioLogado);
 					break;
 				case 4:
 					System.out.println("Em breve");
 					break;
 				case 5:
-					System.out.println("Em breve");
+					menuPedido.finalizarCompra(usuarioLogado);
 					break;
 			}
     	}
