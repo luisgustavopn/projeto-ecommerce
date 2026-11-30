@@ -29,6 +29,7 @@ public class ProdutoFisicoService{
     }
 
     public List<ProdutoFisico> carregarProdutosFisicos(){
+        produtosFisicos.clear();
         List<String> linhas = persistencia.lerArquivo(ARQUIVO_PRODUTOS_FISICOS);
         for (String linha : linhas) {
             String[] partes = linha.split(";");

@@ -31,6 +31,7 @@ public class ProdutoDigitalService {
     }
 
     public List<ProdutoDigital> carregarProdutosDigitais(){
+        produtosDigitais.clear();
         List<String> linhas = persistencia.lerArquivo(ARQUIVO_PRODUTOS_DIGITAIS);
         for (String linha : linhas) {
             String[] partes = linha.split(";");
