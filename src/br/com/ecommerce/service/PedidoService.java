@@ -11,6 +11,7 @@ import br.com.ecommerce.model.pedido.Pedido;
 import br.com.ecommerce.model.pedido.StatusPedido;
 import br.com.ecommerce.model.produto.Produto;
 import br.com.ecommerce.model.usuario.Usuario;
+import br.com.ecommerce.util.ObjetoSerializavel;
 import br.com.ecommerce.util.PersistenciaUtil;
 
 public class PedidoService {
@@ -30,11 +31,19 @@ public class PedidoService {
     }
 
     public Pedido criarPedido(Usuario usuario, Endereco entrega, List<ItemPedido> itens) {
-        String id = "PED-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+        String id = gerarNovoId();
         Pedido pedido = new Pedido(id, usuario, entrega, itens);
+        salvarPedido(pedido);
+        return pedido;
+    }
+
+    public String gerarNovoId() {
+        return "PED-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+    }
+
+    public void salvarPedido(Pedido pedido) {
         pedidos.add(pedido);
         persistencia.salvarObjeto(pedido, ARQUIVO_PEDIDOS);
-        return pedido;
     }
 
     public void carregarPedidos() {
@@ -117,6 +126,35 @@ public class PedidoService {
             pedido.confirmarEntrega();
         } else {
             throw new IllegalStateException("Não é possível avançar um pedido com status " + status);
+        }
+
+        atualizarPedidoNoArquivo(pedido);
+    }
+
+    public void cancelarPedido(Pedido pedido) {
+        if (pedido == null) {
+            throw new IllegalArgumentException("Pedido não pode ser nulo.");
+        }
+        pedido.cancelarPedido();
+        atualizarPedidoNoArquivo(pedido);
+    }
+
+    public void autorizarEstorno(Usuario admin, Pedido pedido) {
+        if (admin == null) {
+            throw new IllegalArgumentException("Usuário administrador não pode ser nulo.");
+        }
+        admin.autorizarEstorno(pedido);
+        atualizarPedidoNoArquivo(pedido);
+    }
+
+    public void atualizarPedidoNoArquivo(Pedido pedido) {
+        List<String> linhas = persistencia.lerArquivo(ARQUIVO_PEDIDOS);
+        for (String linha : linhas) {
+            if (linha.startsWith(pedido.getId() + ";")) {
+                ObjetoSerializavel antigo = () -> linha;
+                persistencia.editarObjeto(antigo, pedido, ARQUIVO_PEDIDOS);
+                return;
+            }
         }
     }
 

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.com.ecommerce.model.CupomDesconto;
+import br.com.ecommerce.util.ObjetoSerializavel;
 import br.com.ecommerce.util.PersistenciaUtil;
 
 public class CupomDescontoService {
@@ -66,6 +67,17 @@ public class CupomDescontoService {
             return true;
         }
         return false;
+    }
+
+    public void atualizarCupomNoArquivo(CupomDesconto cupom) {
+        List<String> linhas = persistencia.lerArquivo(ARQUIVO_CUPONS);
+        for (String linha : linhas) {
+            if (linha.startsWith(cupom.getCodigo() + ";")) {
+                ObjetoSerializavel antigo = () -> linha;
+                persistencia.editarObjeto(antigo, cupom, ARQUIVO_CUPONS);
+                return;
+            }
+        }
     }
 
     public List<CupomDesconto> getCupons() {

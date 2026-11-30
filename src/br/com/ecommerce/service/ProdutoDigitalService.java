@@ -1,6 +1,7 @@
 package br.com.ecommerce.service;
 
 import br.com.ecommerce.model.produto.ProdutoDigital;
+import br.com.ecommerce.util.ObjetoSerializavel;
 import br.com.ecommerce.util.PersistenciaUtil;
 
 import java.util.ArrayList;
@@ -47,5 +48,20 @@ public class ProdutoDigitalService {
             }
         }
         return produtosDigitais;
+    }
+
+    public void atualizarProdutoNoArquivo(ProdutoDigital produto) {
+        List<String> linhas = persistencia.lerArquivo(ARQUIVO_PRODUTOS_DIGITAIS);
+        for (String linha : linhas) {
+            if (linha.startsWith(produto.getId() + ";")) {
+                ObjetoSerializavel antigo = () -> linha;
+                ObjetoSerializavel atualizado = () -> produto.getId() + ";" + produto.getNome() + ";"
+                        + produto.getDescricao() + ";" + produto.getPrecoBase() + ";"
+                        + produto.getEstoque() + ";" + produto.getUrlDownload() + ";"
+                        + produto.getTamanhoMb() + ";" + produto.getAtivo();
+                persistencia.editarObjeto(antigo, atualizado, ARQUIVO_PRODUTOS_DIGITAIS);
+                return;
+            }
+        }
     }
 }

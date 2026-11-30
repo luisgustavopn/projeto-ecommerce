@@ -28,7 +28,7 @@ Aplicação desenvolvida em Java aplicando os pilares da Programação Orientada
 ### Opção 1 — Pela IDE (IntelliJ IDEA, VS Code ou Eclipse)
 1. Clone o repositório:
    ```bash
-   git clone [https://github.com/luisgustavopn/projeto-ecommerce.git](https://github.com/luisgustavopn/projeto-ecommerce.git)
+   git clone https://github.com/luisgustavopn/projeto-ecommerce.git
    ```
 2. Abra a pasta `projeto-ecommerce` na IDE de sua preferência.
 3. Localize o arquivo `src/br/com/ecommerce/Main.java` e clique em **Run** (`main`).
@@ -37,7 +37,7 @@ Aplicação desenvolvida em Java aplicando os pilares da Programação Orientada
 
 **No Windows (PowerShell):**
 ```powershell
-git clone [https://github.com/luisgustavopn/projeto-ecommerce.git](https://github.com/luisgustavopn/projeto-ecommerce.git)
+git clone https://github.com/luisgustavopn/projeto-ecommerce.git
 cd projeto-ecommerce
 mkdir out
 javac -encoding UTF-8 -d out (Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName })
@@ -46,7 +46,7 @@ java -cp out br.com.ecommerce.Main
 
 **No Linux / macOS:**
 ```bash
-git clone [https://github.com/luisgustavopn/projeto-ecommerce.git](https://github.com/luisgustavopn/projeto-ecommerce.git)
+git clone https://github.com/luisgustavopn/projeto-ecommerce.git
 cd projeto-ecommerce
 mkdir -p out
 javac -encoding UTF-8 -d out $(find src -name "*.java")
@@ -112,7 +112,15 @@ A classe `Pedido` possui ciclo de vida controlado pelo enum `StatusPedido` com v
 7. **Cálculo Diferenciado de Frete por UF:** `ProdutoFisico` calcula frete escalonado conforme a `UnidadeFederativa` de destino (variando de R$ 0,00 no RN até R$ 50,00 para estados da região Norte/Centro-Oeste), enquanto `ProdutoDigital` tem frete zerado e entrega imediata.
 8. **Transição Sequencial de Status do Pedido:** Um `Pedido` valida cada mudança de `StatusPedido`, bloqueando saltos inválidos com `TransicaoStatusInvalidaException`.
 9. **Avaliação Exclusiva para Compradores Verificados:** Um usuário só pode registrar uma `Avaliacao` com nota válida (1 a 5) caso possua um `Pedido` com status `ENTREGUE` contendo o `Produto` avaliado (`AvaliacaoService` / `PedidoService`).
-10. **Aplicação de Cupom de Desconto:** Um `CupomDesconto` valida elegibilidade e regras de desconto antes de abater o valor do pedido (`CupomInvalidoException`).
+10. **Aplicação de Cupom de Desconto:** Um `CupomDesconto` valida elegibilidade e regras de desconto antes de abater o valor do pedido (`CupomInvalidoException`), podendo ser acumulado com pontos de fidelidade.
+
+### Regras de Negócio e Funcionalidades Identificadas (Não Implementadas nesta Versão)
+1. **Cadastro Administrativo de Cupons via Terminal:** Permitir que administradores criem, editem e removam códigos em `cupons.txt` diretamente pelo painel administrativo (nesta versão os cupons são carregados previamente do arquivo `cupons.txt`).
+2. **Expiração Automática de Pontos de Fidelidade:** Pontos acumulados deveriam expirar após 12 meses sem movimentação na conta do cliente.
+3. **Reserva Temporária de Estoque no Carrinho:** Itens adicionados ao `Carrinho` deveriam ficar reservados por 15 minutos antes de retornar ao estoque geral caso o pedido não seja finalizado.
+4. **Cálculo de Frete por Peso e Cubagem:** Incorporar os atributos físicos já modelados em `ProdutoFisico` (`pesoKg`, `alturaCm`, `larguraCm` e `profundidadeCm`) como fator adicional sobre a tarifa estadual (`UnidadeFederativa`).
+5. **Limite de Uso por CPF em Cupons Promocionais:** Impedir que o mesmo `Usuario` utilize um mesmo código de `CupomDesconto` mais de uma vez.
+6. **Exibição do Ranking de Produtos Mais Vendidos no Menu:** Expor na interface de terminal o ranking já calculado em `PedidoService.listarProdutosMaisVendidos()`.
 
 ---
 
