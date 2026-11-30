@@ -30,4 +30,3 @@ bin/
 .DS_Store
 
 # Arquivos de persistência local (dados de teste)
-usuarios.txt

@@ -32,7 +32,7 @@ public class ProdutoDigital extends Produto implements ObjetoSerializavel {
 
     @Override
     public String formatarLinhaArquivo() {
-        return id + ";" + nome + ";" + descricao + ";" + precoBase + ";" + estoque + ";" + urlDownload + ";" + tamanhoMb + ";" + chaveLicenca + "\n";
+        return id + ";" + nome + ";" + descricao + ";" + precoBase + ";" + estoque + ";" + urlDownload + ";" + tamanhoMb + ";" + chaveLicenca + ";" + getAtivo();
     }
 
     //Getters e Setters

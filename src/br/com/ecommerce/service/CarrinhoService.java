@@ -3,6 +3,7 @@ package br.com.ecommerce.service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import br.com.ecommerce.model.pedido.Carrinho;
 import br.com.ecommerce.model.pedido.ItemPedido;
@@ -17,21 +18,28 @@ public class CarrinhoService {
 	
 	public CarrinhoService() {
 		this.persistencia = new PersistenciaUtil();
+		this.itemPedidoService = new ItemPedidoService();
 		this.carrinhos = new ArrayList<>();
+		carregarCarrinhos();
 	}
 	
 	public void salvarCarrinho(Carrinho c) {
+		c.setId("CARR-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase());
 		carrinhos.add(c);
 		persistencia.salvarObjeto(c, ARQUIVO_CARRINHOS);
+	}
+	
+	public void editarCarrinho(Carrinho editado) {
+		Carrinho antigo = buscarCarrinhoPeloId(editado.getId());
+		int indice = carrinhos.indexOf(antigo);
+		carrinhos.set(indice, editado);
+		persistencia.editarObjeto(antigo, editado,  ARQUIVO_CARRINHOS);
 	}
 	
 	public Carrinho buscarCarrinhoPeloId(String idCarrinho) {
 		
 		for(Carrinho c: carrinhos) {
-			
-			String[] partes = c.formatarLinhaArquivo().split(";");
-			
-			if(partes[0].equals(idCarrinho)){
+			if(c.getId().equals(idCarrinho)){
 				return c;
 			}
 		}
@@ -46,17 +54,19 @@ public class CarrinhoService {
 		
 		for(String linha: linhas) {
 			
-			String partes[] = linha.split(";");
+			String[] partes = linha.split(";");
 			
 			Carrinho c = new Carrinho();
 			c.setId(partes[0]);
 			c.setUltimaAtualizacao(LocalDateTime.parse(partes[1]));
 			
-			String itensId[] = partes[2].split(",");
-			
-			for(String id: itensId) {
-				ItemPedido i = itemPedidoService.buscarItemPedidoPeloId(id);
-				c.getItens().add(i);
+			if(!partes[2].equals("N/A")) {
+				String[] itensId = partes[2].split(",");
+				
+				for(String id: itensId) {
+					ItemPedido i = itemPedidoService.buscarItemPedidoPeloId(id);
+					c.getItens().add(i);
+				}
 			}
 			
 			carrinhos.add(c);

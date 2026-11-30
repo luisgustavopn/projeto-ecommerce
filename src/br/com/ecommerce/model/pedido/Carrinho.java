@@ -89,7 +89,7 @@ public class Carrinho implements ObjetoSerializavel{
 			idsItens.add(i.getId());
 		}
 		
-		String itensPedido = String.join(",", idsItens);
+		String itensPedido = (itens.size() > 0 && itens != null) ? String.join(",", idsItens) : "N/A";
 		
 		return id + ";" + ultimaAtualizacao + ";" + itensPedido; 
 	}

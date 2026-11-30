@@ -1,12 +1,11 @@
 package br.com.ecommerce.service;
 
-import br.com.ecommerce.model.produto.ProdutoFisico;
-import br.com.ecommerce.util.ObjetoSerializavel;
-import br.com.ecommerce.util.PersistenciaUtil;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import br.com.ecommerce.model.produto.ProdutoFisico;
+import br.com.ecommerce.util.PersistenciaUtil;
 
 public class ProdutoFisicoService{
 
@@ -34,7 +33,7 @@ public class ProdutoFisicoService{
         for (String linha : linhas) {
             String[] partes = linha.split(";");
 
-            if (partes.length >= 8) {
+            if (partes.length >= 9) {
                 String id = partes[0];
                 String nome = partes[1];
                 String descricao = partes[2];
@@ -49,6 +48,8 @@ public class ProdutoFisicoService{
                         id, nome, descricao, precoBase, estoque, pesoKg,
                         alturaCm, larguraCm, profundidadeCm
                 );
+                
+                produtoFisico.setAtivo(Boolean.parseBoolean(partes[9]));
                 produtosFisicos.add(produtoFisico);
             }
         }

@@ -5,12 +5,17 @@ import java.util.Scanner;
 
 import br.com.ecommerce.exception.AcessoNegadoException;
 import br.com.ecommerce.exception.AutenticacaoInvalidaException;
+import br.com.ecommerce.model.pedido.ItemPedido;
+import br.com.ecommerce.model.produto.Produto;
 import br.com.ecommerce.model.produto.ProdutoDigital;
 import br.com.ecommerce.model.produto.ProdutoFisico;
 import br.com.ecommerce.model.usuario.Usuario;
-import br.com.ecommerce.service.UsuarioService;
+import br.com.ecommerce.service.CarrinhoService;
+import br.com.ecommerce.service.ItemPedidoService;
 import br.com.ecommerce.service.ProdutoDigitalService;
 import br.com.ecommerce.service.ProdutoFisicoService;
+import br.com.ecommerce.service.ProdutoService;
+import br.com.ecommerce.service.UsuarioService;
 
 public class MenuPrincipal {
 
@@ -19,6 +24,9 @@ public class MenuPrincipal {
     private MenuUsuario menuUsuario;
     private ProdutoFisicoService produtoFisicoService = new ProdutoFisicoService();
     private ProdutoDigitalService produtoDigitalService = new ProdutoDigitalService();
+    private ProdutoService produtoService = new ProdutoService();
+    private ItemPedidoService itemPedidoService = new ItemPedidoService();
+    private CarrinhoService carrinhoService = new CarrinhoService();
 
     public MenuPrincipal() {
         this.scanner = new Scanner(System.in);
@@ -145,7 +153,7 @@ public class MenuPrincipal {
                         break;
                     case 2:
                         usuarioService.validarPermissao(usuario, "GERENCIAR_CARRINHO");
-                        System.out.println("[EM BREVE] Integração com Carrinho de Compras...");
+                        gerenciarCarrinho(usuario);
                         break;
                     case 3:
                         usuarioService.validarPermissao(usuario, "COMPRAR_PRODUTO");
@@ -182,23 +190,100 @@ public class MenuPrincipal {
         }
     }
     
-    private void gerenciarCarrinho() {
-    	System.out.println("\n===========================================");
-    	System.out.println("				MEU CARRINHO");
-    	System.out.println("=============================================");
+    private void gerenciarCarrinho(Usuario usuarioLogado) {
     	
-    	System.out.println("Produtos Adicionados:");
+    	int opcao = -1;
+    	
+    	while(opcao != 0) {
+    		System.out.println("\n===========================================");
+    		System.out.println("		MEU CARRINHO");
+    		System.out.println("===========================================");
+    		
+    		if(usuarioLogado.getCarrinho().getItens().size() > 0  && usuarioLogado.getCarrinho().getItens() != null) {
+    			System.out.println("\nProdutos Adicionados ao carrinho:");
+    			for(ItemPedido i: usuarioLogado.getCarrinho().getItens()) {
+    				System.out.println(i);
+    				System.out.println("Subtotal:" + i.calcularSubtotal() + "\n");
+    			}
+    			
+    			System.out.println("-------------------------------------------------");
+    			System.out.println("\nTOTAL: " + usuarioLogado.getCarrinho().calcularSubtotal());
+    			System.out.println("=================================================");
+    			
+    		} else {
+    			System.out.println("\nNenhum Item foi adicionado ao carrinho!");
+    		}
+    		
+    		
+    		System.out.println("\n1 - Adicionar um produto");
+    		System.out.println("2 - Alterar quantidade de um produto");
+    		System.out.println("3 - Remover Produto");
+    		System.out.println("4 - Aplicar Cupom de desconto");
+    		System.out.println("5 - Esvaziar Carrinho");
+    		System.out.println("6 - Finalizar Compra");
+    		System.out.println("0 - Voltar ao menu principal");
+    		
+    		
+    		System.out.println("\nEscolha uma opção: ");
+    		opcao = lerInteiro();
+    		
+			switch (opcao) {
+				case 1:
+					adicionarProduto(usuarioLogado);
+					break;
+				case 2:
+					break;
+			}
+    	}
     	
     	
     }
     
-    
+    private void adicionarProduto(Usuario usuarioLogado) {
+    	
+    	System.out.println("\n---------- PRODUTOS DISPONÍVEIS ----------\n");
+    	exibirCatalogoDeProdutosDigitais();
+    	exibirCatalogoDeProdutosFisicos();
+    	
+    	Produto p = null;
+    	
+    	while(p == null) {
+    		System.out.println("\nDigite o id do produto que deseja adicionar: ");
+    		 p = produtoService.buscarProdutoPeloId(scanner.nextLine());    
+    		 
+    		 if(p == null) {
+    			 throw new IllegalArgumentException("Por favor, Selecione um produto na lista");
+    		 }
+    	}
+    	
+		System.out.println("Digite a quantidade que deseja adicionar: ");
+		int qtd = scanner.nextInt();
+
+		usuarioLogado.getCarrinho().adicionarItem(p, qtd);
+		
+		for(ItemPedido item: usuarioLogado.getCarrinho().getItens()) {
+			if(item.getId() == null) {
+				itemPedidoService.salvarItemPedido(item);
+				int indice = usuarioLogado.getCarrinho().getItens().indexOf(item);
+				usuarioLogado.getCarrinho().getItens().set(indice, item);
+				
+			} else if(item.getProduto().getId().equals(p.getId())) {
+				itemPedidoService.editarItemPedido(item);
+			}
+		}
+		
+		carrinhoService.editarCarrinho(usuarioLogado.getCarrinho());
+		
+		System.out.println("O produto " + p.getNome() + " foi adicionado ao carrinho!");
+    	
+    }
 
     private void exibirCatalogoDeProdutosDigitais(){
         System.out.println("PRODUTOS DIGITAIS\n");
         List<ProdutoDigital> produtosDigitais = produtoDigitalService.carregarProdutosDigitais();
         for(ProdutoDigital pd : produtosDigitais){
             if(pd.getEstoque() > 0){
+            	System.out.println("Id: " + pd.getId());
                 System.out.println(pd.getNome());
                 System.out.println(pd.getDescricao());
                 System.out.println("R$" + pd.getPrecoBase());
@@ -213,6 +298,7 @@ public class MenuPrincipal {
         List<ProdutoFisico> produtosFisicos = produtoFisicoService.carregarProdutosFisicos();
         for(ProdutoFisico pf : produtosFisicos){
             if(pf.getEstoque() > 0){
+            	System.out.println("Id: " + pf.getId());
                 System.out.println(pf.getNome());
                 System.out.println(pf.getDescricao());
                 System.out.println("R$" + pf.getPrecoBase());

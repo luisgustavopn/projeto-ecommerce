@@ -25,6 +25,7 @@ public class ProdutoDigitalService {
         String id = "PROD-DIGITAL-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
         ProdutoDigital novoProdDigital = new ProdutoDigital(id, nome, descricao, precoBase, estoque, urlDownLoad, tamanhoMb);
         novoProdDigital.gerarChaveAcesso();
+        novoProdDigital.setAtivo(true);
         persistencia.salvarObjeto(novoProdDigital, ARQUIVO_PRODUTOS_DIGITAIS);
         return novoProdDigital;
     }
@@ -33,12 +34,14 @@ public class ProdutoDigitalService {
         List<String> linhas = persistencia.lerArquivo(ARQUIVO_PRODUTOS_DIGITAIS);
         for (String linha : linhas) {
             String[] partes = linha.split(";");
-            if (partes.length >= 6) {
+            if (partes.length >= 7) {
                 ProdutoDigital produtoDigital = new ProdutoDigital(
                         partes[0], partes[1], partes[2],
                         Double.parseDouble(partes[3]), Integer.parseInt(partes[4]),
                         partes[5], Double.parseDouble(partes[6])
                 );
+                
+                produtoDigital.setAtivo(Boolean.parseBoolean(partes[7]));
                 produtosDigitais.add(produtoDigital);
             }
         }

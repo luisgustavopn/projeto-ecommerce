@@ -22,6 +22,31 @@ public class PersistenciaUtil {
 		
 	}
 	
+	public void editarObjeto(ObjetoSerializavel objetoAntigo, ObjetoSerializavel objetoEditado, String nomeArquivo) {
+
+		List<String> dados = lerArquivo(nomeArquivo);
+
+		int indice = dados.indexOf(objetoAntigo.formatarLinhaArquivo());
+
+		if (indice != -1) {
+
+			dados.set(indice, objetoEditado.formatarLinhaArquivo());
+
+			try (BufferedWriter bw = new BufferedWriter(new FileWriter(nomeArquivo))) {
+
+				bw.write(String.join("\n", dados));
+
+				System.out.println("Objeto editado com sucesso!");
+
+			} catch (IOException e) {
+				System.err.println("Erro ao sobrescrever o arquivo: " + e.getMessage());
+			}
+
+		} else {
+			System.out.println("Objeto não encontrado!");
+		}
+	}
+	
 	public List<String> lerArquivo(String nomeArquivo) {
 		
 		List<String> dados = new ArrayList<String>();
