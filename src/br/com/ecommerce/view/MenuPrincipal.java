@@ -18,6 +18,7 @@ public class MenuPrincipal {
     private Scanner scanner;
     private UsuarioService usuarioService;
     private MenuUsuario menuUsuario;
+    private MenuPedido menuPedido;
     private PedidoService pedidoService = new PedidoService();
     private AvaliacaoService avaliacaoService;
     private ProdutoFisicoService produtoFisicoService = new ProdutoFisicoService();
@@ -31,6 +32,7 @@ public class MenuPrincipal {
         this.usuarioService = new UsuarioService();
         this.avaliacaoService = new AvaliacaoService(this.pedidoService, this.usuarioService);
         this.menuUsuario = new MenuUsuario(scanner);
+        this.menuPedido = new MenuPedido(scanner, this.pedidoService);
     }
 
     // Construtor extra caso o Job do Wermesson crie o AuthService no Main e passe para cá
@@ -39,6 +41,7 @@ public class MenuPrincipal {
         this.usuarioService = usuarioService;
         this.avaliacaoService = new AvaliacaoService(this.pedidoService, this.usuarioService);
         this.menuUsuario = new MenuUsuario(scanner);
+        this.menuPedido = new MenuPedido(scanner, this.pedidoService);
     }
 
     public void iniciar() {
@@ -155,7 +158,7 @@ public class MenuPrincipal {
                         break;
                     case 3:
                         usuarioService.validarPermissao(usuario, "COMPRAR_PRODUTO");
-                        System.out.println("[EM BREVE] Integração com Histórico de Pedidos...");
+                        menuPedido.exibirMeusPedidos(usuario);
                         break;
                     case 4:
                         menuUsuario.exibirPerfil(usuario);
@@ -170,11 +173,11 @@ public class MenuPrincipal {
                         break;
                     case 7:
                         usuarioService.validarPermissao(usuario, "AVANCAR_STATUS_PEDIDO");
-                        System.out.println("[EM BREVE] Integração com Atualização de Status...");
+                        menuPedido.avancarStatusPedidos();
                         break;
                     case 8:
                         usuarioService.validarPermissao(usuario, "AUTORIZAR_ESTORNO");
-                        System.out.println("[EM BREVE] Integração com Estorno de Pedidos...");
+                        menuPedido.autorizarEstornoPedido(usuario);
                         break;
                     case 0:
                         System.out.println("Deslogando...");

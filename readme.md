@@ -28,7 +28,7 @@ Aplicação desenvolvida em Java aplicando os pilares da Programação Orientada
 ### Opção 1 — Pela IDE (IntelliJ IDEA, VS Code ou Eclipse)
 1. Clone o repositório:
    ```bash
-   git clone [https://github.com/luisgustavopn/projeto-ecommerce.git](https://github.com/luisgustavopn/projeto-ecommerce.git)
+   git clone https://github.com/luisgustavopn/projeto-ecommerce.git
    ```
 2. Abra a pasta `projeto-ecommerce` na IDE de sua preferência.
 3. Localize o arquivo `src/br/com/ecommerce/Main.java` e clique em **Run** (`main`).
@@ -37,7 +37,7 @@ Aplicação desenvolvida em Java aplicando os pilares da Programação Orientada
 
 **No Windows (PowerShell):**
 ```powershell
-git clone [https://github.com/luisgustavopn/projeto-ecommerce.git](https://github.com/luisgustavopn/projeto-ecommerce.git)
+git clone https://github.com/luisgustavopn/projeto-ecommerce.git
 cd projeto-ecommerce
 mkdir out
 javac -encoding UTF-8 -d out (Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName })
@@ -46,7 +46,7 @@ java -cp out br.com.ecommerce.Main
 
 **No Linux / macOS:**
 ```bash
-git clone [https://github.com/luisgustavopn/projeto-ecommerce.git](https://github.com/luisgustavopn/projeto-ecommerce.git)
+git clone https://github.com/luisgustavopn/projeto-ecommerce.git
 cd projeto-ecommerce
 mkdir -p out
 javac -encoding UTF-8 -d out $(find src -name "*.java")

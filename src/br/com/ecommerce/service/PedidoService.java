@@ -11,6 +11,7 @@ import br.com.ecommerce.model.pedido.Pedido;
 import br.com.ecommerce.model.pedido.StatusPedido;
 import br.com.ecommerce.model.produto.Produto;
 import br.com.ecommerce.model.usuario.Usuario;
+import br.com.ecommerce.util.ObjetoSerializavel;
 import br.com.ecommerce.util.PersistenciaUtil;
 
 public class PedidoService {
@@ -117,6 +118,35 @@ public class PedidoService {
             pedido.confirmarEntrega();
         } else {
             throw new IllegalStateException("Não é possível avançar um pedido com status " + status);
+        }
+
+        atualizarPedidoNoArquivo(pedido);
+    }
+
+    public void cancelarPedido(Pedido pedido) {
+        if (pedido == null) {
+            throw new IllegalArgumentException("Pedido não pode ser nulo.");
+        }
+        pedido.cancelarPedido();
+        atualizarPedidoNoArquivo(pedido);
+    }
+
+    public void autorizarEstorno(Usuario admin, Pedido pedido) {
+        if (admin == null) {
+            throw new IllegalArgumentException("Usuário administrador não pode ser nulo.");
+        }
+        admin.autorizarEstorno(pedido);
+        atualizarPedidoNoArquivo(pedido);
+    }
+
+    public void atualizarPedidoNoArquivo(Pedido pedido) {
+        List<String> linhas = persistencia.lerArquivo(ARQUIVO_PEDIDOS);
+        for (String linha : linhas) {
+            if (linha.startsWith(pedido.getId() + ";")) {
+                ObjetoSerializavel antigo = () -> linha;
+                persistencia.editarObjeto(antigo, pedido, ARQUIVO_PEDIDOS);
+                return;
+            }
         }
     }
 
