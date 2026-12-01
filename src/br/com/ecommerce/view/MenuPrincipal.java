@@ -19,31 +19,36 @@ public class MenuPrincipal {
     private UsuarioService usuarioService;
     private MenuUsuario menuUsuario;
     private MenuPedido menuPedido;
-    private PedidoService pedidoService = new PedidoService();
+    private PedidoService pedidoService;
     private AvaliacaoService avaliacaoService;
-    private ProdutoFisicoService produtoFisicoService = new ProdutoFisicoService();
-    private ProdutoDigitalService produtoDigitalService = new ProdutoDigitalService();
-    private ProdutoService produtoService = new ProdutoService();
-    private ItemPedidoService itemPedidoService = new ItemPedidoService();
-    private CarrinhoService carrinhoService = new CarrinhoService();
+    private ProdutoFisicoService produtoFisicoService;
+    private ProdutoDigitalService produtoDigitalService;
+    private ProdutoService produtoService;
+    private ItemPedidoService itemPedidoService;
+    private CarrinhoService carrinhoService;
+    private PagamentoService pagamentoService;
+    private CupomDescontoService cupomDescontoService;
 
     public MenuPrincipal() {
-        this.scanner = new Scanner(System.in);
-        this.usuarioService = new UsuarioService();
-        this.avaliacaoService = new AvaliacaoService(this.pedidoService, this.usuarioService);
-        this.menuUsuario = new MenuUsuario(scanner);
-        this.menuPedido = new MenuPedido(scanner, this.pedidoService, this.carrinhoService,
-                this.usuarioService, this.produtoFisicoService, this.produtoDigitalService);
+        this(new ServiceContainer());
     }
 
-    // Construtor extra caso o Job do Wermesson crie o AuthService no Main e passe para cá
-    public MenuPrincipal(UsuarioService usuarioService) {
+    public MenuPrincipal(ServiceContainer services) {
         this.scanner = new Scanner(System.in);
-        this.usuarioService = usuarioService;
-        this.avaliacaoService = new AvaliacaoService(this.pedidoService, this.usuarioService);
+        this.usuarioService = services.getUsuarioService();
+        this.pedidoService = services.getPedidoService();
+        this.avaliacaoService = services.getAvaliacaoService();
+        this.produtoFisicoService = services.getProdutoFisicoService();
+        this.produtoDigitalService = services.getProdutoDigitalService();
+        this.produtoService = services.getProdutoService();
+        this.itemPedidoService = services.getItemPedidoService();
+        this.carrinhoService = services.getCarrinhoService();
+        this.pagamentoService = services.getPagamentoService();
+        this.cupomDescontoService = services.getCupomDescontoService();
         this.menuUsuario = new MenuUsuario(scanner);
         this.menuPedido = new MenuPedido(scanner, this.pedidoService, this.carrinhoService,
-                this.usuarioService, this.produtoFisicoService, this.produtoDigitalService);
+                this.usuarioService, this.produtoFisicoService, this.produtoDigitalService,
+                this.cupomDescontoService, this.pagamentoService, this.avaliacaoService);
     }
 
     public void iniciar() {

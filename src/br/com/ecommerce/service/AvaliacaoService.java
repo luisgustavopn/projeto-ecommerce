@@ -21,21 +21,12 @@ public class AvaliacaoService {
     private UsuarioService usuarioService;
     private ProdutoService produtoService;
 
-    public AvaliacaoService() {
-        this.persistencia = new PersistenciaUtil();
-        this.avaliacoes = new ArrayList<>();
-        this.pedidoService = new PedidoService();
-        this.usuarioService = new UsuarioService();
-        this.produtoService = new ProdutoService();
-        carregarAvaliacoes();
-    }
-
-    public AvaliacaoService(PedidoService pedidoService, UsuarioService usuarioService) {
+    public AvaliacaoService(PedidoService pedidoService, UsuarioService usuarioService, ProdutoService produtoService) {
         this.persistencia = new PersistenciaUtil();
         this.avaliacoes = new ArrayList<>();
         this.pedidoService = pedidoService;
         this.usuarioService = usuarioService;
-        this.produtoService = new ProdutoService();
+        this.produtoService = produtoService;
         carregarAvaliacoes();
     }
 

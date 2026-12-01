@@ -22,11 +22,11 @@ public class PedidoService {
     private UsuarioService usuarioService;
     private ItemPedidoService itemPedidoService;
 
-    public PedidoService() {
+    public PedidoService(UsuarioService usuarioService, ItemPedidoService itemPedidoService) {
         this.persistencia = new PersistenciaUtil();
         this.pedidos = new ArrayList<>();
-        this.usuarioService = new UsuarioService();
-        this.itemPedidoService = new ItemPedidoService();
+        this.usuarioService = usuarioService;
+        this.itemPedidoService = itemPedidoService;
         carregarPedidos();
     }
 

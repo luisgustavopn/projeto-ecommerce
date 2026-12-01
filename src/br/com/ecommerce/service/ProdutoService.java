@@ -11,9 +11,9 @@ public class ProdutoService {
 	ProdutoFisicoService produtoFisicoService;
 	List<Produto> produtos;
 	
-	public ProdutoService() {
-		produtoDigitalService = new ProdutoDigitalService();
-		produtoFisicoService = new ProdutoFisicoService();
+	public ProdutoService(ProdutoDigitalService produtoDigitalService, ProdutoFisicoService produtoFisicoService) {
+		this.produtoDigitalService = produtoDigitalService;
+		this.produtoFisicoService = produtoFisicoService;
 		produtos = new ArrayList<>();
 		carregarProdutos();
 	}
@@ -31,6 +31,8 @@ public class ProdutoService {
 	}
 	
 	public Produto buscarProdutoPeloId(String idProduto) {
+		produtos.clear();
+		carregarProdutos();
 		
 		for(Produto p: produtos) {
 			if(p.getId().equals(idProduto)) {

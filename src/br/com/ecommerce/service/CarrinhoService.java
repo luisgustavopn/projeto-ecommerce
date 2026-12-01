@@ -16,9 +16,9 @@ public class CarrinhoService {
 	ItemPedidoService itemPedidoService;
 	List<Carrinho> carrinhos;
 	
-	public CarrinhoService() {
+	public CarrinhoService(ItemPedidoService itemPedidoService) {
 		this.persistencia = new PersistenciaUtil();
-		this.itemPedidoService = new ItemPedidoService();
+		this.itemPedidoService = itemPedidoService;
 		this.carrinhos = new ArrayList<>();
 		carregarCarrinhos();
 	}

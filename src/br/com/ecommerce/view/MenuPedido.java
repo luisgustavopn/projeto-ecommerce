@@ -45,16 +45,17 @@ public class MenuPedido {
 
     public MenuPedido(Scanner scanner, PedidoService pedidoService, CarrinhoService carrinhoService,
                       UsuarioService usuarioService, ProdutoFisicoService produtoFisicoService,
-                      ProdutoDigitalService produtoDigitalService) {
+                      ProdutoDigitalService produtoDigitalService, CupomDescontoService cupomService,
+                      PagamentoService pagamentoService, AvaliacaoService avaliacaoService) {
         this.scanner = scanner;
         this.pedidoService = pedidoService;
         this.carrinhoService = carrinhoService;
         this.usuarioService = usuarioService;
         this.produtoFisicoService = produtoFisicoService;
         this.produtoDigitalService = produtoDigitalService;
-        this.cupomService = new CupomDescontoService();
-        this.pagamentoService = new PagamentoService();
-        this.avaliacaoService = new AvaliacaoService(pedidoService, usuarioService);
+        this.cupomService = cupomService;
+        this.pagamentoService = pagamentoService;
+        this.avaliacaoService = avaliacaoService;
     }
 
     public void aplicarCupomNoCarrinho(Usuario usuario) {

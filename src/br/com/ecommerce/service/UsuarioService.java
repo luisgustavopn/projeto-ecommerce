@@ -18,9 +18,9 @@ public class UsuarioService {
     private PersistenciaUtil persistencia;
     private CarrinhoService carrinhoService;
 
-    public UsuarioService() {
+    public UsuarioService(CarrinhoService carrinhoService) {
         this.persistencia = new PersistenciaUtil();
-        this.carrinhoService = new CarrinhoService();
+        this.carrinhoService = carrinhoService;
         this.usuarios = new ArrayList<>();
         carregarUsuarios();
     }

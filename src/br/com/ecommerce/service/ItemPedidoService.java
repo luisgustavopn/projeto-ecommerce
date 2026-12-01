@@ -15,9 +15,9 @@ public class ItemPedidoService {
 	ProdutoService produtoService;
 	List<ItemPedido> itensPedidos;
 	
-	public ItemPedidoService() {
+	public ItemPedidoService(ProdutoService produtoService) {
 		this.persistencia = new PersistenciaUtil();
-		this.produtoService = new ProdutoService();
+		this.produtoService = produtoService;
 		this.itensPedidos = new ArrayList<>();
 		carregarItensPedidos();
 	}
