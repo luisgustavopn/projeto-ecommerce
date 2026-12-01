@@ -23,47 +23,46 @@ public class PersistenciaUtil {
 	}
 
 	public void editarObjeto(ObjetoSerializavel objetoAntigo, ObjetoSerializavel objetoEditado, String nomeArquivo) {
+	    List<String> dados = lerArquivo(nomeArquivo);
+	    String novaLinha = objetoEditado.formatarLinhaArquivo();
+	    String id = novaLinha.split(";")[0];
 
-		List<String> dados = lerArquivo(nomeArquivo);
-		int indice = dados.indexOf(objetoAntigo.formatarLinhaArquivo());
+	    int indice = -1;
+	    for (int i = 0; i < dados.size(); i++) {
+	        if (dados.get(i).startsWith(id + ";")) {
+	            indice = i;
+	            break;
+	        }
+	    }
 
-		if (indice != -1) {
+	    if (indice == -1) {
+	        System.out.println("Objeto não encontrado!");
+	        return;
+	    }
 
-			dados.set(indice, objetoEditado.formatarLinhaArquivo());
-
-			try (BufferedWriter bw = new BufferedWriter(new FileWriter(nomeArquivo))) {
-
-				bw.write(String.join(System.lineSeparator(), dados));
-				bw.newLine();
-
-				System.out.println("Objeto editado com sucesso!");
-
-			} catch (IOException e) {
-				System.err.println("Erro ao sobrescrever o arquivo: " + e.getMessage());
-			}
-
-		} else {
-			System.out.println("Objeto não encontrado!");
-		}
+	    dados.set(indice, novaLinha);
+	    reescrever(dados, nomeArquivo);
+	    System.out.println("Objeto editado com sucesso!");
 	}
 
 	public void removerObjeto(ObjetoSerializavel objeto, String nomeArquivo) {
-		List<String> dados = lerArquivo(nomeArquivo);
-		dados.remove(objeto.formatarLinhaArquivo());
+	    List<String> dados = lerArquivo(nomeArquivo);
+	    String id = objeto.formatarLinhaArquivo().split(";")[0];
 
-		try (BufferedWriter bw = new BufferedWriter(new FileWriter(nomeArquivo))) {
+	    boolean removido = dados.removeIf(l -> l.startsWith(id + ";"));
+	    reescrever(dados, nomeArquivo);
+	    System.out.println(removido ? "Objeto removido com sucesso!" : "Objeto não encontrado!");
+	}
 
-			if (!dados.isEmpty()) {
-				bw.write(String.join(System.lineSeparator(), dados));
-				bw.newLine();
-			}
-
-			System.out.println("Objeto removido com sucesso!");
-
-		} catch (IOException e) {
-			System.err.println("Erro ao remover o objeto no arquivo: " + e.getMessage());
-		}
-
+	private void reescrever(List<String> dados, String nomeArquivo) {
+	    try (BufferedWriter bw = new BufferedWriter(new FileWriter(nomeArquivo))) {
+	        for (String linha : dados) {
+	            bw.write(linha);
+	            bw.newLine();
+	        }
+	    } catch (IOException e) {
+	        System.err.println("Erro ao reescrever o arquivo: " + e.getMessage());
+	    }
 	}
 
 	public List<String> lerArquivo(String nomeArquivo) {
