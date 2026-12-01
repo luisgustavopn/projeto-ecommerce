@@ -19,6 +19,7 @@ public class ProdutoService {
 	}
 	
 	public void carregarProdutos() {
+		produtos.clear();
 		
 		for(Produto p: produtoDigitalService.carregarProdutosDigitais()) {
 			produtos.add(p);
