@@ -16,6 +16,7 @@ public abstract class Produto {
         this.descricao = descricao;
         this.precoBase = precoBase;
         this.estoque = estoque;
+        this.ativo = true;
     }
 
     public void baixarEstoque(int qtd){

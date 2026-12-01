@@ -24,7 +24,7 @@ public class TesteServices {
         ProdutoFisico teclado = new ProdutoFisico("P1", "Teclado RGB", "Teclado mecânico", 300.0, 10, 0.8, 4, 40, 15);
         teclado.setAtivo(true);
 
-        ProdutoDigital curso = new ProdutoDigital("P2", "Curso Java", "Java POO completo", 100.0, 50, "site.com/java", 500);
+        ProdutoDigital curso = new ProdutoDigital("P2", "Curso Java", "Java POO completo", 100.0, "site.com/java", 500);
         curso.setAtivo(true);
 
         // --- CupomDescontoService ---

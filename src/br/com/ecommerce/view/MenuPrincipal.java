@@ -3,6 +3,7 @@ package br.com.ecommerce.view;
 import java.util.List;
 import java.util.Scanner;
 
+import br.com.ecommerce.enums.UnidadeFederativa;
 import br.com.ecommerce.exception.AcessoNegadoException;
 import br.com.ecommerce.exception.AutenticacaoInvalidaException;
 import br.com.ecommerce.model.Avaliacao;
@@ -136,7 +137,7 @@ public class MenuPrincipal {
             // Opções exibidas apenas para quem possui permissão administrativa
             if (usuario.temPermissao("CADASTRAR_PRODUTO")) {
                 System.out.println("\n[PAINEL ADMINISTRATIVO]");
-                System.out.println("5 - Cadastrar Novo Produto");
+                System.out.println("5 - Gerenciar Produto");
                 System.out.println("6 - Gerenciar Estoque");
                 System.out.println("7 - Avançar Status de Pedidos");
                 System.out.println("8 - Autorizar Estorno de Pedido");
@@ -167,7 +168,7 @@ public class MenuPrincipal {
                         break;
                     case 5:
                         usuarioService.validarPermissao(usuario, "CADASTRAR_PRODUTO");
-                        exibirCadastroDeProduto();
+                        gerenciarProduto(usuario);
                         break;
                     case 6:
                         usuarioService.validarPermissao(usuario, "GERENCIAR_ESTOQUE");
@@ -231,10 +232,10 @@ public class MenuPrincipal {
     		
 			switch (opcao) {
 				case 1:
-					adicionarProduto(usuarioLogado);
+					adicionarProdutoAoCarrinho(usuarioLogado);
 					break;
 				case 2:
-					removerProduto(usuarioLogado);
+					removerProdutoDoCarrinho(usuarioLogado);
 					break;
 				case 3:
 					menuPedido.aplicarCupomNoCarrinho(usuarioLogado);
@@ -251,7 +252,7 @@ public class MenuPrincipal {
     	
     }
     
-    private void adicionarProduto(Usuario usuarioLogado) {
+    private void adicionarProdutoAoCarrinho(Usuario usuarioLogado) {
     	
     	System.out.println("\n---------- PRODUTOS DISPONÍVEIS ----------\n");
     	exibirCatalogoDeProdutosDigitais();
@@ -290,7 +291,7 @@ public class MenuPrincipal {
     	
     }
     
-    public void removerProduto(Usuario usuarioLogado) {
+    public void removerProdutoDoCarrinho(Usuario usuarioLogado) {
     	
     	if(usuarioLogado.getCarrinho().getItens().size() > 0  && usuarioLogado.getCarrinho().getItens() != null) {
 			System.out.println("\nProdutos Adicionados ao carrinho:");
@@ -312,51 +313,56 @@ public class MenuPrincipal {
     	
     }
 
+    private void gerenciarProduto(Usuario usuario){
+        int opcao = -1;
+        while(opcao != 0){
+            System.out.println("Digite 1 para cadastrar um produto digital");
+            System.out.println("Digite 2 para editar um produto digital");
+            System.out.println("Digite 3 para excluir um produto digital");
+            System.out.println("Digite 4 para cadastrar um produto fisico");
+            System.out.println("Digite 5 para editar um produto fisico");
+            System.out.println("Digite 6 para excluir um produto fisico");
+            opcao = lerInteiro();
+            switch (opcao){
+                case 1:
+                    cadastrarProdutoDigital();
+                    break;
+                case 2:
+                    editarProdutoDigital();
+                    break;
+                case 3:
+                    excluirProdutoDigital();
+                    break;
+                case 4:
+                    cadastrarProdutoFisico();
+                    break;
+                case 5:
+                    editarProdutoFisico();
+                    break;
+                case 6:
+                    excluirProdutoFisico();
+                    break;
+                default:
+                    System.out.println("[AVISO] Opção inválida!");
+            }
+        }
+
+        exibirMenuLogado(usuario);
+    }
+
+    private void excluirProduto(){
+
+    }
+
     private void exibirCatalogoDeProdutosDigitais(){
         System.out.println("PRODUTOS DIGITAIS\n");
         List<ProdutoDigital> produtosDigitais = produtoDigitalService.carregarProdutosDigitais();
         for(ProdutoDigital pd : produtosDigitais){
-            if(pd.getEstoque() > 0){
-            	System.out.println("Id: " + pd.getId());
-                System.out.println(pd.getNome());
-                System.out.println(pd.getDescricao());
-                System.out.println("R$" + pd.getPrecoBase());
-                System.out.println(pd.getEstoque() + " unidade(s) disponível(eis) em estoque\n");
-            }
+            System.out.println("Id: " + pd.getId());
+            System.out.println(pd.getNome());
+            System.out.println(pd.getDescricao());
+            System.out.println("R$" + pd.getPrecoBase() + "\n");
         }
-    }
-
-    private void exibirCatalogoDeProdutosFisicos(){
-        System.out.println("PRODUTOS FÍSICOS\n");
-
-        List<ProdutoFisico> produtosFisicos = produtoFisicoService.carregarProdutosFisicos();
-        for(ProdutoFisico pf : produtosFisicos){
-            if(pf.getEstoque() > 0){
-            	System.out.println("Id: " + pf.getId());
-                System.out.println(pf.getNome());
-                System.out.println(pf.getDescricao());
-                System.out.println("R$" + pf.getPrecoBase());
-                System.out.println(pf.getEstoque() + " unidade(s) disponível(eis) em estoque\n");
-            }
-        }
-    }
-
-    private void exibirCadastroDeProduto(){
-        System.out.println("Digite 1 para cadastrar um produto digital");
-        System.out.println("Digite 2 para cadastrar um produto fisico");
-
-        int opcao = lerInteiro();
-
-        switch (opcao){
-            case 1:
-                cadastrarProdutoDigital();
-                break;
-            case 2:
-                cadastrarProdutoFisico();
-                break;
-        }
-
-
     }
 
     private void cadastrarProdutoDigital(){
@@ -368,23 +374,98 @@ public class MenuPrincipal {
         String descricao = scanner.nextLine();
         System.out.print("Informe um preço base para o produto: ");
         double precoBase = Double.parseDouble(scanner.nextLine());
-        System.out.print("Informe a quantidade de itens desse produto no estoque: ");
-        int estoque = Integer.parseInt(scanner.nextLine());
         System.out.print("Informe a url para download: ");
         String urlDownload = scanner.nextLine();
         System.out.print("Informe o tamanho do arquivo em MB: ");
         double tamanhoMb = Double.parseDouble(scanner.nextLine());
 
-        ProdutoDigital produtoDigital = produtoDigitalService.cadastrarProdutoDigital(nome, descricao, precoBase, estoque, urlDownload, tamanhoMb);
+        ProdutoDigital produtoDigital = produtoDigitalService.cadastrarProdutoDigital(nome, descricao, precoBase, urlDownload, tamanhoMb);
 
         System.out.println("Produto digital cadastrado com sucesso!:\n");
         System.out.println(produtoDigital.getId() + ";" +
                 produtoDigital.getNome() + ";" +
                 produtoDigital.getDescricao() + ";" +
                 produtoDigital.getPrecoBase() + ";" +
-                produtoDigital.getEstoque() + ";" +
                 produtoDigital.getUrlDownload() + ";" +
                 produtoDigital.getTamanhoMb());
+    }
+
+    private void editarProdutoDigital(){
+        System.out.println("------ EDIÇÃO DE PRODUTO DIGITAL ------\n");
+
+        ProdutoDigital produtoDigitalEscolhido;
+        while(true){
+            System.out.println("Informe qual o id do produto digital que você quer editar");
+            String idProdDigitalEscolhido = scanner.nextLine();
+
+            produtoDigitalService.carregarProdutosDigitais();
+
+            produtoDigitalEscolhido = produtoDigitalService.buscarProdutoDigitalPeloId(idProdDigitalEscolhido);
+            if(produtoDigitalEscolhido != null){
+                break;
+            }else{
+                System.out.println("Id de produto digital não encontrado! Tente novamente.");
+            }
+        }
+
+        System.out.print("Informe o novo nome do produto: ");
+        String novoNome = scanner.nextLine();
+        System.out.print("Informe uma nova descrição para o produto: ");
+        String novaDescricao = scanner.nextLine();
+        System.out.print("Informe um novo preço base para o produto: ");
+        double novoPrecoBase = Double.parseDouble(scanner.nextLine());
+        System.out.print("Informe a nova url para download: ");
+        String novaUrlDownload = scanner.nextLine();
+        System.out.print("Informe o novo tamanho do arquivo em MB: ");
+        double novoTamanhoMb = Double.parseDouble(scanner.nextLine());
+
+        //produtoDigitalService.editarProdutoDigital(produtoDigitalEditado);
+
+        System.out.println("Produto digital editado com sucesso! Novos dados:\n");
+        System.out.println(produtoDigitalEscolhido.getId() + ";" +
+                produtoDigitalEscolhido.getNome() + ";" +
+                produtoDigitalEscolhido.getDescricao() + ";" +
+                produtoDigitalEscolhido.getPrecoBase() + ";" +
+                produtoDigitalEscolhido.getUrlDownload() + ";" +
+                produtoDigitalEscolhido.getTamanhoMb());
+    }
+
+    private void excluirProdutoDigital(){
+        System.out.println("------ EXCLUSÃO DE PRODUTO DIGITAL ------\n");
+
+        ProdutoDigital produtoDigitalEscolhido;
+        while(true){
+            System.out.println("Informe qual o id do produto digital que você quer excluir");
+            String idProdDigitalEscolhido = scanner.nextLine();
+
+            produtoDigitalService.carregarProdutosDigitais();
+
+            produtoDigitalEscolhido = produtoDigitalService.buscarProdutoDigitalPeloId(idProdDigitalEscolhido);
+            if(produtoDigitalEscolhido != null){
+                break;
+            }else{
+                System.out.println("Id de produto digital não encontrado! Tente novamente.");
+            }
+        }
+
+        produtoDigitalService.excluirProdutoDigital(produtoDigitalEscolhido.getId());
+
+        System.out.println("Produto digital excluído com sucesso!");
+    }
+
+    private void exibirCatalogoDeProdutosFisicos(){
+        System.out.println("PRODUTOS FÍSICOS\n");
+
+        List<ProdutoFisico> produtosFisicos = produtoFisicoService.carregarProdutosFisicos();
+        for(ProdutoFisico pf : produtosFisicos){
+            if(pf.getEstoque() > 0){
+                System.out.println("Id: " + pf.getId());
+                System.out.println(pf.getNome());
+                System.out.println(pf.getDescricao());
+                System.out.println("R$" + pf.getPrecoBase());
+                System.out.println(pf.getEstoque() + " unidade(s) disponível(eis) em estoque\n");
+            }
+        }
     }
 
     private void cadastrarProdutoFisico(){
@@ -500,6 +581,14 @@ public class MenuPrincipal {
                 System.out.println(a);
             }
         }
+    }
+
+    private void editarProdutoFisico(){
+
+    }
+
+    private void excluirProdutoFisico(){
+
     }
 
     private int lerInteiro() {

@@ -10,15 +10,15 @@ public class ProdutoDigital extends Produto implements ObjetoSerializavel {
     private double tamanhoMb;
     private String chaveLicenca;
 
-    public ProdutoDigital(String id, String nome, String descricao, double precoBase, int estoque, String urlDownload, double tamanhoMb){
-        super(id, nome, descricao, precoBase, estoque);
+    public ProdutoDigital(String id, String nome, String descricao, double precoBase, String urlDownload, double tamanhoMb){
+        super(id, nome, descricao, precoBase, 0);
         this.urlDownload = urlDownload;
         this.tamanhoMb = tamanhoMb;
+        this.chaveLicenca = gerarChaveAcesso();
     }
 
     public String gerarChaveAcesso(){
         UUID randomId = UUID.randomUUID();
-        this.chaveLicenca = randomId.toString();
         return randomId.toString();
     }
 
@@ -32,7 +32,7 @@ public class ProdutoDigital extends Produto implements ObjetoSerializavel {
 
     @Override
     public String formatarLinhaArquivo() {
-        return id + ";" + nome + ";" + descricao + ";" + precoBase + ";" + estoque + ";" + urlDownload + ";" + tamanhoMb + ";" + chaveLicenca;
+        return id + ";" + nome + ";" + descricao + ";" + precoBase + ";" + "N/A" + ";" + urlDownload + ";" + tamanhoMb + ";" + chaveLicenca + ";" + getAtivo();
     }
 
     //Getters e Setters

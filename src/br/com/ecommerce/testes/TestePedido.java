@@ -32,7 +32,7 @@ public class TestePedido {
         ProdutoFisico notebook = new ProdutoFisico("P1", "Notebook", "Notebook 16GB", 3000.0, 5, 2.0, 3, 35, 25);
         notebook.setAtivo(true);
 
-        ProdutoDigital ebook = new ProdutoDigital("P2", "Ebook Java", "Curso Java POO", 100.0, 10, "site.com/ebook", 20.0);
+        ProdutoDigital ebook = new ProdutoDigital("P2", "Ebook Java", "Curso Java POO", 100.0, "site.com/ebook", 20.0);
         ebook.setAtivo(true);
 
         // ======== TESTE 1: PEDIDO FISICO + CUPOM + GANHO DE PONTOS ===========
