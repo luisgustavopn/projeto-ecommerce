@@ -79,7 +79,12 @@ public class PersistenciaUtil {
 			}
 
 		} catch (Exception e) {
-			System.out.println("Erro: " + e.getMessage());
+			try (BufferedWriter bw = new BufferedWriter(new FileWriter(nomeArquivo))){
+				bw.write("");
+				System.out.println("Arquivo "+ nomeArquivo  +"criado com sucesso!");
+			} catch (IOException e2) {
+				System.err.println("Erro ao escrever no arquivo" + e.getMessage());
+			}
 		}
 
 		return dados;

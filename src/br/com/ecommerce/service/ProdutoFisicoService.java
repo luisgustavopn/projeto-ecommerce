@@ -25,6 +25,7 @@ public class ProdutoFisicoService{
     ) {
         String id = "PROD-FISICO-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
         ProdutoFisico novoProdFisico = new ProdutoFisico(id, nome, descricao, precoBase, estoque, pesoKg, alturaCm, larguraCm, profundidadeCm);
+        novoProdFisico.setAtivo(true);
         persistencia.salvarObjeto(novoProdFisico, ARQUIVO_PRODUTOS_FISICOS);
         return novoProdFisico;
     }

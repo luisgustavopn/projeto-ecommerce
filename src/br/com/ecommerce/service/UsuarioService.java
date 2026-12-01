@@ -77,8 +77,13 @@ public class UsuarioService {
         admin.adicionarPermissao("GERENCIAR_ESTOQUE");
         admin.adicionarPermissao("AVANCAR_STATUS_PEDIDO");
         admin.adicionarPermissao("AUTORIZAR_ESTORNO");
-
+        
+        Carrinho c = new Carrinho();
+        carrinhoService.salvarCarrinho(c);
+        
         usuarios.add(admin);
+        admin.setCarrinho(c);
+        
         persistencia.salvarObjeto(admin, ARQUIVO_USUARIOS);
         return admin;
     }

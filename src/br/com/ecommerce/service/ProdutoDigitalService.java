@@ -36,14 +36,14 @@ public class ProdutoDigitalService {
         List<String> linhas = persistencia.lerArquivo(ARQUIVO_PRODUTOS_DIGITAIS);
         for (String linha : linhas) {
             String[] partes = linha.split(";");
-            if (partes.length >= 7) {
+            if (partes.length >= 8) {
                 ProdutoDigital produtoDigital = new ProdutoDigital(
                         partes[0], partes[1], partes[2],
                         Double.parseDouble(partes[3]), Integer.parseInt(partes[4]),
                         partes[5], Double.parseDouble(partes[6])
                 );
                 
-                produtoDigital.setAtivo(Boolean.parseBoolean(partes[7]));
+                produtoDigital.setAtivo(Boolean.parseBoolean(partes[8]));
                 produtosDigitais.add(produtoDigital);
             }
         }
@@ -64,4 +64,5 @@ public class ProdutoDigitalService {
             }
         }
     }
+    
 }

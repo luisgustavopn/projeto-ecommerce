@@ -1,1 +1,0 @@
-1;SONIC;O clássico ouriço azul!;100;10;https://url-exemplo-baixar;550;true
