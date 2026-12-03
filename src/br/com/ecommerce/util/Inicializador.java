@@ -1,5 +1,8 @@
 package br.com.ecommerce.util;
 
+import java.time.LocalDate;
+
+import br.com.ecommerce.service.CupomDescontoService;
 import br.com.ecommerce.service.ProdutoDigitalService;
 import br.com.ecommerce.service.ProdutoFisicoService;
 import br.com.ecommerce.service.ServiceContainer;
@@ -10,8 +13,18 @@ public class Inicializador {
     public static void before(ServiceContainer services) {
         UsuarioService usuarioService = services.getUsuarioService();
         if (usuarioService.getUsuarios().isEmpty()) {
-            usuarioService.cadastrarAdmin("Admin", "admin@gmail.com", "1234",
-                    "123.456.789-10", "20260001", "Administrativo");
+            usuarioService.cadastrarAdmin("Admin", "admin@gmail.com", "1234", "123.456.789-10", "20260001", "Administrativo");
+            usuarioService.cadastrarCliente("Cliente", "cliente@gmail.com", "1234", "987.654.321-12");
+        }
+
+        CupomDescontoService cupomDescontoService = services.getCupomDescontoService();
+        if (cupomDescontoService.getCupons().isEmpty()) {
+            LocalDate validadeCupons = LocalDate.now().plusMonths(6);
+            cupomDescontoService.cadastrarCupom("BEMVINDO10", 10, validadeCupons, 50.0, 100);
+            cupomDescontoService.cadastrarCupom("CLIENTE15", 15, validadeCupons, 100.0, 50);
+            cupomDescontoService.cadastrarCupom("TECH20", 20, validadeCupons, 200.0, 30);
+            cupomDescontoService.cadastrarCupom("OFERTA5", 5, validadeCupons, 0.0, 200);
+            cupomDescontoService.cadastrarCupom("PREMIUM25", 25, validadeCupons, 500.0, 10);
         }
 
         ProdutoDigitalService produtoDigitalService = services.getProdutoDigitalService();

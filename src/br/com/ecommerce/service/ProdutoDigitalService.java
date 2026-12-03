@@ -58,7 +58,7 @@ public class ProdutoDigitalService {
                 ObjetoSerializavel atualizado = () -> produto.getId() + ";" + produto.getNome() + ";"
                         + produto.getDescricao() + ";" + produto.getPrecoBase() + ";"
                         + produto.getEstoque() + ";" + produto.getUrlDownload() + ";"
-                        + produto.getTamanhoMb() + ";" + produto.getAtivo();
+                        + produto.getTamanhoMb() + ";" + produto.getChaveLicenca() + ";" + produto.getAtivo();
                 persistencia.editarObjeto(antigo, atualizado, ARQUIVO_PRODUTOS_DIGITAIS);
                 return;
             }
